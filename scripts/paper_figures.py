@@ -12,7 +12,7 @@ Warna (dicek dengan validator palet, lihat docs/plans atau README artikel):
 
 Usage:
     python scripts/paper_figures.py [--exp2-dir ../percobaan2]
-Writes results/paper/figures/G1_clahe_grid.png ... G6_worst_e2.png and results/paper/tables/excess_location.csv
+Writes results/paper/figures/G0_convention.png, G1_clahe_grid.png ... G6_worst_e2.png and results/paper/tables/excess_location.csv
 """
 from __future__ import annotations
 
@@ -52,6 +52,8 @@ GT_C, PRED_C = "#f2a600", "#ee7fac"
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 BLUES = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]   # ramp biru referensi
 PANEL = "abcdefghi"
+# tiga kasus terburuk E2 di Shenzhen (rontgen anak AP berurutan) yang dianalisis lokasi piksel berlebihnya
+PEDIATRIC_AP = ["shenzhen/CHNCXR_0074_0", "shenzhen/CHNCXR_0075_0", "shenzhen/CHNCXR_0076_0"]
 
 
 def style() -> None:
@@ -95,6 +97,32 @@ def save(fig, name: str) -> Path:
 def seed_avg(metric_root: Path, cfg: dict) -> pd.DataFrame:
     df = pd.concat([pd.read_csv(f) for f in sorted(metric_root.glob("*/*/seed*.csv"))], ignore_index=True)
     return average_over_seeds(df, failure_dice=float(cfg["metrics"]["failure_dice"]))
+
+
+# ---------------------------------------------------------------- G0: konvensi label per sumber
+def g0_convention(cfg: dict) -> Path:
+    """Satu contoh mask asli per sumber. Contoh = citra uji yang luas mask-nya paling dekat dengan median sumbernya."""
+    processed = ROOT / cfg["data"]["processed_dir"]
+    man = load_manifest(processed)
+    conv = {"anatomical": "paru anatomis", "visible": "paru terlihat"}
+    fig, axes = plt.subplots(1, 3, figsize=(WIDTH_IN, WIDTH_IN / 3 + 0.45))
+    for i, (ax, src) in enumerate(zip(axes, ["darwin", "montgomery", "shenzhen"])):
+        rows = man[(man["source"] == src) & (man["split"] == "test")]
+        masks = {r.id: cv2.imread(str(processed / r.mask_path), cv2.IMREAD_GRAYSCALE) > 0 for r in rows.itertuples()}
+        frac = pd.Series({k: m.mean() for k, m in masks.items()})
+        pick = (frac - frac.median()).abs().idxmin()
+        img = cv2.imread(str(processed / str(rows.set_index("id").loc[pick, "image_path"])), cv2.IMREAD_GRAYSCALE)
+        ax.imshow(img, cmap="gray", vmin=0, vmax=255)
+        ax.contourf(masks[pick], levels=[0.5, 1.5], colors=[GT_C], alpha=0.18)
+        ax.contour(masks[pick], levels=[0.5], colors=GT_C, linewidths=1.4)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        panel_title(ax, i, f"{SRC[src]}: {conv[cfg['exp2']['convention'][src]]}")
+        ax.set_xlabel(f"luas mask {num(100 * frac[pick], 1)}% citra", fontsize=8, color=TEXT2)
+    fig.tight_layout(w_pad=0.6)
+    return save(fig, "G0_convention.png")
 
 
 # ---------------------------------------------------------------- G1: grid CLAHE (Percobaan 1)
@@ -308,7 +336,7 @@ def excess_location(cfg: dict, exp2_dir: Path) -> Path:
     processed = ROOT / cfg["data"]["processed_dir"]
     man = load_manifest(processed).set_index("id")
     pp = cfg["postprocess"]
-    ids = [i for i in cfg["qc"]["flagged"] if i.startswith("shenzhen/")]
+    ids = PEDIATRIC_AP
     rows = []
     for seed in cfg["train"]["seeds"]:
         with np.load(exp2_dir / "E2" / "ho_shenzhen" / f"seed{seed}" / "pred.npz") as z:
@@ -351,7 +379,7 @@ def main() -> None:
     cfg = load_config()
     style()
     avg2 = seed_avg(ROOT / "results" / "exp2" / "main" / "metrics", cfg)
-    for p in (g1_clahe_grid(cfg), g2_gap(cfg), g3_dice_box(cfg, avg2), g4_alarm(cfg), g5_fewshot(cfg),
+    for p in (g0_convention(cfg), g1_clahe_grid(cfg), g2_gap(cfg), g3_dice_box(cfg, avg2), g4_alarm(cfg), g5_fewshot(cfg),
               g6_worst(cfg, avg2, a.exp2_dir), excess_location(cfg, a.exp2_dir)):
         print("ditulis:", p.relative_to(ROOT))
 

@@ -39,6 +39,7 @@ qc:
     shenzhen/CHNCXR_0074_0: "kasus terburuk berurutan (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas, kelebihannya hampir semua di sisi medial; mask terlalu sempit atau prediksi masuk mediastinum, perlu ditinjau (02-12-2026)"
     shenzhen/CHNCXR_0075_0: "kasus terburuk berurutan (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas, kelebihannya hampir semua di sisi medial; mask terlalu sempit atau prediksi masuk mediastinum, perlu ditinjau (02-12-2026)"
     shenzhen/CHNCXR_0076_0: "kasus terburuk berurutan (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas, kelebihannya hampir semua di sisi medial; mask terlalu sempit atau prediksi masuk mediastinum, perlu ditinjau (02-12-2026)"
+    shenzhen/CHNCXR_0455_1: "mask asli tampak hanya menutup bagian atas paru; kasus terburuk E0 Shenzhen; menunggu konfirmasi Dylan (02-12-2026)"
 
 # Percobaan 2 (docs/PLAN-PERCOBAAN-2.md). Post-hoc, approved by Dylan. Does not change the 36 main runs above.
 exp2:
