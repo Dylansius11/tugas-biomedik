@@ -23,3 +23,6 @@ results/fake_analysis*/
 
 # catatan progres lokal (scripts/progress.py)
 progress/
+
+# hasil build artikel
+paper/artikel/out/

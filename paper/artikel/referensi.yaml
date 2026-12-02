@@ -1,0 +1,20 @@
+# Daftar pustaka gaya IEEE. Kunci dipakai di naskah sebagai [@kunci]; nomor diberikan otomatis
+# menurut urutan kutipan pertama. Sumber data: paper/proposal/REFERENSI.md (status cek ada di sana).
+# [TULIS] = lengkapi nama semua penulis (template: jangan pakai "et al." bila < 6 penulis), judul, volume, halaman.
+who2024: 'World Health Organization, "Global tuberculosis report 2024," Geneva, 2024.'
+qin2024: '[TULIS: penulis], "[TULIS: judul]," Lancet Digit. Health, 2024, doi: 10.1016/S2589-7500(24)00118-3.'
+xue2023: '[TULIS: penulis], "[TULIS: judul]," Diagnostics, vol. 13, no. 6, 2023, doi: 10.3390/diagnostics13061068.'
+gonzalez2022: '[TULIS: penulis], "[TULIS: judul]," Med. Image Anal., 2022, doi: 10.1016/j.media.2022.102596.'
+wang2024: '[TULIS: penulis], "[TULIS: judul]," PLoS ONE, 2024, doi: 10.1371/journal.pone.0299623.'
+bassi2022: 'P. R. A. S. Bassi and R. Attux, "[TULIS: judul]," Res. Biomed. Eng., 2022, doi: 10.1007/s42600-022-00242-y.'
+mabina2025: '[TULIS: penulis], "[TULIS: judul]," J. Appl. Inform. Comput., vol. 9, no. 4, 2025, doi: 10.30871/jaic.v9i4.9869.'
+ahmad2025: '[TULIS: penulis], "[TULIS: judul]," Algorithms, vol. 18, no. 12, 2025, doi: 10.3390/a18120796.'
+danilov2022: '[TULIS: penulis], "[TULIS: judul]," Sci. Rep., vol. 12, 2022, doi: 10.1038/s41598-022-15013-z.'
+din2025: '[TULIS: penulis], "[TULIS: judul]," Bioengineering, vol. 12, no. 2, 2025, doi: 10.3390/bioengineering12020167.'
+azhar2025: '[TULIS: penulis], "[TULIS: judul]," Int. J. Adv. Comput. Sci. Appl., vol. 16, no. 1, 2025, doi: 10.14569/IJACSA.2025.0160161.'
+singthongchai2025: '[TULIS: penulis], "[TULIS: judul]," J. Imaging, vol. 12, no. 1, 2025, doi: 10.3390/jimaging12010014.'
+zhou2023: '[TULIS: penulis], "Domain generalization: A survey," IEEE Trans. Pattern Anal. Mach. Intell., 2023, doi: 10.1109/TPAMI.2022.3195549.'
+mohdisa2021: '[TULIS: penulis], "[TULIS: judul]," F1000Research, 2021, doi: 10.12688/f1000research.73236.1.'
+isensee2021: '[TULIS: penulis], "nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation," Nat. Methods, vol. 18, pp. 203-211, 2021, doi: 10.1038/s41592-020-01008-z.'
+maierhein2024: '[TULIS: penulis], "Metrics reloaded: recommendations for image analysis validation," Nat. Methods, 2024, doi: 10.1038/s41592-023-02151-z.'
+mustapha2025: '[TULIS: penulis], "[TULIS: judul]," J. Radiat. Res. Appl. Sci., 2025, doi: 10.1016/j.jrras.2025.101650.'
