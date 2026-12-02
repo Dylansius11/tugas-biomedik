@@ -1,21 +1,30 @@
 ---
-title: "[TULIS: judul, huruf kapital di awal kata, tanpa singkatan]"
+title: "[TULIS: judul bahasa Indonesia, huruf kapital di awal kata, tanpa singkatan]"
 authors:
   - {name: Dylansius Putra Prasetio, aff: a, corresponding: true, email: "[TULIS: email]"}
   - {name: Nabil Riano Zaky, aff: a, email: "[TULIS: email]"}
   - {name: Muh Misbah Ulhuda, aff: a, email: "[TULIS: email]"}
 affiliations:
   a: "[TULIS: Program Studi, Universitas Sebelas Maret, Jl. Ir. Sutami 36A, Surakarta 57126, Indonesia]"
+lang: id
+decimal: ","
+abstrak: |
+  [TULIS: abstrak bahasa Indonesia, maksimal sekitar 200 kata, diisi setelah bab Hasil selesai. Isi: masalah,
+  desain dua tahap (Percobaan 1 sebagai benchmark, Percobaan 2 sebagai model yang dikembangkan), angka utama, simpulan.]
+kata_kunci:
+  - Segmentasi paru
+  - Rontgen thorax
+  - Pergeseran domain
+  - Kesiapan penerapan
+  - "[TULIS: 1 lagi, mis. Skrining tuberkulosis]"
+abstract: |
+  [TULIS: terjemahan bahasa Inggris dari abstrak di atas.]
 keywords:
   - Lung segmentation
   - Chest X-ray
   - Domain shift
   - Deployment readiness
-  - "[TULIS: 1 lagi, mis. Tuberculosis screening]"
-decimal: "."
-abstract: |
-  [TULIS: abstrak, isi setelah bab Hasil selesai. Satu paragraf: masalah, desain dua tahap
-  (Percobaan 1 sebagai benchmark, Percobaan 2 sebagai model yang dikembangkan), angka utama, simpulan.]
+  - "[TULIS: padanan kata kunci kelima]"
 ---
 
 <!--
@@ -24,118 +33,130 @@ Semua angka memakai placeholder {{...}}, jangan ketik angka hasil secara manual.
 Bangun: python paper/artikel/build_paper.py   (cek saja: --check)
 -->
 
-# Introduction
+# Pendahuluan
 
 [TULIS: beban TB dan peran skrining rontgen thorax; ringkas dari proposal 2.1] [@who2024; @qin2024].
 
 [TULIS: segmentasi paru sebagai langkah awal dan dampak kesalahannya] [@bassi2022].
 
-[TULIS: pergeseran sumber data menurunkan performa; pertanyaan utamanya adalah kesiapan di sumber baru] [@zhou2023; @xue2023].
+[TULIS: pergeseran sumber data menurunkan performa; pertanyaan utamanya adalah kesiapan model di sumber baru] [@zhou2023; @xue2023].
 
-[TULIS: celah penelitian. Studi CLAHE umumnya dievaluasi dalam satu dataset; belum ada evaluasi leave-one-source-out penuh beserta alarm tanpa label] [@mohdisa2021; @wang2024; @mabina2025].
+[TULIS: celah penelitian. Studi CLAHE umumnya dievaluasi di dalam satu dataset; belum ada evaluasi leave-one-source-out penuh beserta alarm tanpa label] [@mohdisa2021; @wang2024; @mabina2025].
 
 [TULIS: kontribusi, 3 butir: (1) benchmark lintas sumber untuk CLAHE/HE, (2) model dua head + augmentasi kuat yang dirancang dari temuan benchmark, (3) alarm kesiapan tanpa label.]
 
-# Method
+# Metode
 
-## Data and Quality Control
+## Data dan Kontrol Kualitas
 
-[TULIS: 3 sumber (Darwin, Montgomery, Shenzhen) dari Danilov dkk., jumlah citra, konvensi mask berbeda (paru terlihat vs anatomis), QC: kandidat duplikat 860, terverifikasi 0, satu citra ditandai] [@danilov2022].
+[TULIS: 3 sumber (Darwin, Montgomery, Shenzhen) dari koleksi Danilov dkk., jumlah citra, konvensi mask berbeda (paru terlihat vs anatomis). QC: 860 kandidat duplikat lintas sumber, 0 terverifikasi.] [@danilov2022].
 
-## Evaluation Protocol
+Empat citra ditandai tetapi tetap dipakai: satu citra Darwin yang memuat kotak anotasi tercetak, dan tiga citra Shenzhen (CHNCXR_0074_0 sampai CHNCXR_0076_0) yang mask-nya diduga terlalu sempit. Pengaruh keempat citra ini diuji terpisah dengan uji sensitivitas (subbab 3.6).
 
-[TULIS: leave-one-source-out, 3 lipatan; kelompok val / in-source / foreign; 3 seed; Dice per citra dirata-ratakan atas seed; gagal = Dice < 0,90; metrik pendamping IoU, HD95, coverage] [@maierhein2024].
+## Protokol Evaluasi
 
-## Stage 1: Benchmark (Experiment 1)
+[TULIS: leave-one-source-out, 3 lipatan; kelompok validasi / dalam sumber / sumber asing; 3 seed; Dice per citra dirata-ratakan atas seed; gagal = Dice < 0,90; metrik pendamping IoU, HD95, cakupan] [@maierhein2024].
 
-[TULIS: U-Net single-head; skenario S0 tanpa pra-proses, S1 HE, S2 CLAHE bawaan, S3 CLAHE hasil tuning per lipatan pada data validasi (grid clip limit × tile); parameter S3 dari s3_params.csv] [@isensee2021].
+## Tahap 1: Benchmark (Percobaan 1)
 
-## Stage 2: Developed Model (Experiment 2)
+[TULIS: U-Net satu head; skenario S0 tanpa pra-pemrosesan, S1 HE, S2 CLAHE bawaan, S3 CLAHE hasil tuning per lipatan pada data validasi (grid clip limit × ukuran ubin); parameter S3 dari s3_params.csv] [@isensee2021].
 
-[TULIS: E0 = S0 dari Percobaan 1 (tidak dilatih ulang); E1 = dua head (visible / anatomical), head untuk sumber asing dipilih dari metadata konvensi label; E2 = E1 + augmentasi kuat. Rincian arsitektur dan parameter augmentasi dari Huda.]
+## Tahap 2: Model yang Dikembangkan (Percobaan 2)
 
-Table: Findings of Experiment 1 and the design decisions they motivated
-| Finding in Experiment 1 | Decision in Experiment 2 |
+Lengan E1 dan E2 dirancang setelah hasil Percobaan 1 diketahui, sehingga Percobaan 2 bersifat post-hoc. Parameternya ditetapkan satu kali sebelum pelatihan dan tidak diubah setelah hasil keluar, dan lengan akhir dipilih dari Dice validasi sumber latih, bukan dari sumber asing. Tabel 1 merangkum temuan Percobaan 1 yang mendasari tiap keputusan desain.
+
+[TULIS: E0 = S0 dari Percobaan 1 (tidak dilatih ulang); E1 = dua head (paru terlihat / anatomis), head untuk sumber asing dipilih dari metadata konvensi label; E2 = E1 + augmentasi kuat (rotasi, skala, translasi, gamma, kecerahan, kontras, blur, noise). Rincian arsitektur dan pelatihan dari Huda.]
+
+Table: Temuan Percobaan 1 dan keputusan desain Percobaan 2 yang didasarinya
+| Temuan Percobaan 1 | Keputusan pada Percobaan 2 |
 |---|---|
-| Darwin fails in {{tables/T1_gap \| fold=ho_darwin, scenario=S0 \| foreign_failure_rate_pct \| .1f}}% of images because its masks follow a different label convention | E1: one output head per label convention |
-| CLAHE changes foreign Dice by at most {{tables/T2_scenarios \| fold=ho_darwin, scenario=S2 \| mean_diff_dice \| +.3f}} and HE harms Montgomery | E2: strong augmentation instead of fixed preprocessing |
-| S0 is the cleanest reference | E0 = S0, reused without retraining |
-| Entropy alarm is weak on S0 (AUROC {{exp2/main/tables/T5_alarm \| fold=ho_shenzhen, scenario=E0, alarm=A2 \| auroc \| .2f}} on Shenzhen) | Re-test the alarm on the improved models |
+| Darwin gagal pada {{tables/T1_gap \| fold=ho_darwin, scenario=S0 \| foreign_failure_rate_pct \| .1f}}% citra karena mask-nya memakai konvensi label yang berbeda | E1: satu head keluaran per konvensi label |
+| CLAHE hanya menaikkan Dice sumber asing paling banyak {{tables/T2_scenarios \| fold=ho_darwin, scenario=S2 \| mean_diff_dice \| +.3f}}, dan HE justru merugikan Montgomery | E2: augmentasi kuat sebagai pengganti pra-pemrosesan tetap |
+| S0 adalah pembanding yang paling bersih | E0 = S0, dipakai ulang tanpa pelatihan ulang |
+| Alarm entropi lemah pada S0 (AUROC {{exp2/main/tables/T5_alarm \| fold=ho_shenzhen, scenario=E0, alarm=A2 \| auroc \| .2f}} di Shenzhen) | Alarm diuji ulang pada model yang lebih baik |
 
-## Statistical Analysis
+## Analisis Statistik
 
-[TULIS: Wilcoxon berpasangan, CI bootstrap 10.000 ulang, Holm (Percobaan 1: 9 uji; Percobaan 2: 6 uji), bermakna bila p Holm < 0,05 dan |selisih| ≥ 0,01.]
+[TULIS: Wilcoxon berpasangan, IK bootstrap 10.000 ulang, koreksi Holm (Percobaan 1: 9 uji; Percobaan 2: 6 uji), bermakna bila p Holm < 0,05 dan |selisih| ≥ 0,01.]
 
-## Label-free Readiness Alarm
+## Alarm Kesiapan Tanpa Label
 
-[TULIS: A1 jarak histogram, A2 entropi rata-rata 3 seed, tau = persentil 95 skor validasi, aturan siap: gagal ≤ 5% dan penurunan Dice ≤ 0,02; alarm: laju alarm ≤ 10%] [@gonzalez2022].
+[TULIS: A1 jarak histogram, A2 entropi rata-rata 3 seed, tau = persentil 95 skor validasi; aturan siap: gagal ≤ 5% dan penurunan median Dice ≤ 0,02; alarm menyatakan siap bila laju alarm ≤ 10%] [@gonzalez2022].
 
-# Results and Discussion
+# Hasil dan Pembahasan
 
-## Benchmark: Preprocessing Does Not Close the Gap
+## Benchmark: Pra-pemrosesan Tidak Menutup Celah
 
-[[table: exp1_scenarios | Experiment 1: change in foreign-source Dice of each preprocessing scenario against S0 (Holm over 9 tests)]]
+[[table: exp1_scenarios | Percobaan 1: perubahan Dice sumber asing tiap skenario pra-pemrosesan terhadap S0 (Holm atas 9 uji)]]
 
-[TULIS: celah besar di S0; CLAHE S2 hanya bermakna di Darwin (+{{tables/T2_scenarios | fold=ho_darwin, scenario=S2 | mean_diff_dice | .3f}}), HE merugikan Montgomery ({{tables/T2_scenarios | fold=ho_montgomery, scenario=S1 | mean_diff_dice | +.3f}}).]
+[TULIS: celah besar pada S0; CLAHE S2 hanya bermakna di Darwin ({{tables/T2_scenarios | fold=ho_darwin, scenario=S2 | mean_diff_dice | +.3f}}), HE merugikan Montgomery ({{tables/T2_scenarios | fold=ho_montgomery, scenario=S1 | mean_diff_dice | +.3f}}).]
 
 [[figure: results/figures/F4_clahe_grid.png | [TULIS: keterangan] | 14]]
 
-## Generalization Gap of the Developed Model
+## Celah Generalisasi Model yang Dikembangkan
 
-[[table: gap | Generalization gap per arm and foreign source]]
+[[table: gap | Celah generalisasi per lengan dan sumber asing]]
 
-[TULIS: dengan E2 kegagalan Shenzhen turun dari {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E0 | foreign_failure_rate_pct | .1f}}% ke {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E2 | foreign_failure_rate_pct | .1f}}%; Darwin tetap karena konvensi label.]
+[TULIS: dengan E2, tingkat gagal Shenzhen turun dari {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E0 | foreign_failure_rate_pct | .1f}}% menjadi {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E2 | foreign_failure_rate_pct | .1f}}%; Darwin tetap karena konvensi label.]
 
-[[figure: results/exp2/main/figures/F2_gap.png | Median Dice in-source versus foreign source per arm | 16]]
+[[figure: results/exp2/main/figures/F2_gap.png | Median Dice dalam sumber dan sumber asing per lengan]]
 
-## Effect of Two Heads and Strong Augmentation
+## Efek Dua Head dan Augmentasi Kuat
 
-[[table: arms | Experiment 2: change in foreign-source Dice against E0 (Holm over 6 tests)]]
+[[table: arms | Percobaan 2: perubahan Dice sumber asing terhadap E0 (Holm atas 6 uji)]]
 
-[TULIS: E1 menyumbang sebagian besar perbaikan; E2 vs E0 Shenzhen +{{exp2/main/tables/T2_arms | fold=ho_shenzhen, arm=E2 | mean_diff_dice | .3f}}.]
+[TULIS: E1 menyumbang sebagian besar perbaikan; E2 dibanding E0 di Shenzhen {{exp2/main/tables/T2_arms | fold=ho_shenzhen, arm=E2 | mean_diff_dice | +.3f}}.]
 
-[[figure: results/exp2/main/figures/F1_dice_box.png | Foreign-source Dice distribution per arm | 16]]
+[[figure: results/exp2/main/figures/F1_dice_box.png | Sebaran Dice sumber asing per lengan]]
 
-## Label-free Readiness Alarm
+## Alarm Kesiapan Tanpa Label
 
-[[table: readiness | Readiness decisions of the alarms against the true readiness label]]
+[[table: readiness | Keputusan kesiapan dari alarm dibandingkan dengan label kesiapan sebenarnya]]
 
-[TULIS: AUROC A2 Shenzhen naik dari {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E0, alarm=A2 | auroc | .2f}} ke {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E2, alarm=A2 | auroc | .2f}}; A1 sekitar 0,5.]
+[TULIS: AUROC A2 di Shenzhen naik dari {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E0, alarm=A2 | auroc | .2f}} menjadi {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E2, alarm=A2 | auroc | .2f}}; A1 sekitar 0,5.]
 
-[[figure: results/exp2/main/figures/F3_alarm_e2.png | Alarm score versus Dice on E2, foreign sources (red = failed) | 16]]
+[[figure: results/exp2/main/figures/F3_alarm_e2.png | Skor alarm terhadap Dice pada E2, sumber asing (merah = gagal)]]
 
-## Few-shot Adaptation for a New Label Convention
+## Adaptasi Few-shot untuk Konvensi Label Baru
 
-[TULIS: Darwin turun ke {{exp2/main/tables/T8_fewshot | fold=ho_darwin, k=10, model=E2+k | fail_pct_seed_mean | .1f}}% gagal dengan 10 citra dan {{exp2/main/tables/T8_fewshot | fold=ho_darwin, k=50, model=E2+k | fail_pct_seed_mean | .1f}}% dengan 50 citra.]
+[TULIS: tingkat gagal Darwin turun menjadi {{exp2/main/tables/T8_fewshot | fold=ho_darwin, k=10, model=E2+k | fail_pct_seed_mean | .1f}}% dengan 10 citra adaptasi dan {{exp2/main/tables/T8_fewshot | fold=ho_darwin, k=50, model=E2+k | fail_pct_seed_mean | .1f}}% dengan 50 citra.]
 
-[[figure: results/exp2/main/figures/F4_fewshot.png | Few-shot adaptation of E2 (line: mean of 3 seeds, band: seed range) | 16]]
+[[figure: results/exp2/main/figures/F4_fewshot.png | Adaptasi few-shot E2 (garis: rata-rata 3 seed, pita: rentang seed)]]
 
-## Failure Cases and Limitations
+## Kasus Gagal, Uji Sensitivitas, dan Keterbatasan
 
-[TULIS: kasus terburuk (F5); Shenzhen CHNCXR_0074–0076 kemungkinan masalah anotasi; E1/E2 dirancang setelah melihat Percobaan 1 (post-hoc), perlu sumber keempat.]
+[TULIS: kasus terburuk Darwin (F5): rontgen anak dengan pneumonia, model hanya menandai sebagian paru.]
 
-# Conclusion
+Pada E2, tiga kasus terburuk Shenzhen adalah tiga rontgen anak posisi AP dengan nomor berurutan. Polanya berbeda dari kegagalan biasa: prediksi untuk CHNCXR_0074_0 menutupi {{exp2/main/tables/T11_flagged_cases | id=shenzhen/CHNCXR_0074_0, scenario=E2 | coverage | .1%}} mask asli, tetapi luasnya {{exp2/main/tables/T11_flagged_cases | id=shenzhen/CHNCXR_0074_0, scenario=E2 | area_error_pct | .0f}}% lebih besar. Pola cakupan hampir penuh dengan luas berlebih ini muncul pada ketiga citra di E0, E1, dan E2, padahal model-model itu dilatih terpisah. Secara visual, mask asli berhenti jauh di atas diafragma. Karena itu kami menduga mask ketiga citra ini terlalu sempit, bukan model yang gagal. Ketiga citra tetap dipakai dan ditandai. Tanpa keempat citra yang ditandai, tingkat gagal E2 di Shenzhen berubah dari {{exp2/main/tables/T10_sensitivity_flagged | fold=ho_shenzhen, scenario=E2 | failure_rate_pct_all | .1f}}% menjadi {{exp2/main/tables/T10_sensitivity_flagged | fold=ho_shenzhen, scenario=E2 | failure_rate_pct_without_flagged | .1f}}%, dan tidak ada label kesiapan yang berubah pada lengan mana pun (Tabel 6). Temuan ini juga menunjukkan bahwa anotasi tidak seragam, bukan hanya antar sumber tetapi juga di dalam satu sumber.
 
-[TULIS: jawab RM1–RM3 dan prospek lanjutan.]
+[[table: sensitivity | Uji sensitivitas: tingkat gagal sumber asing dengan dan tanpa citra yang ditandai]]
 
-# Acknowledgment {-}
+[[figure: results/exp2/main/figures/F5_worst_e2.png | Tiga kasus terburuk E2 per sumber asing (hijau = mask asli, merah = prediksi) | 13]]
+
+Keterbatasan utama penelitian ini adalah sifat post-hoc Percobaan 2: E1 dan E2 dirancang setelah melihat hasil Percobaan 1 pada sumber asing, sehingga perbaikannya perlu dikonfirmasi pada sumber data keempat yang belum pernah dipakai. [TULIS: keterbatasan lain, mis. hanya 3 sumber, satu arsitektur, resolusi.]
+
+# Kesimpulan
+
+[TULIS: jawab RM1–RM3 dan prospek penelitian lanjutan.]
+
+# Ucapan Terima Kasih {-}
 
 [TULIS: atau hapus bab ini.]
 
-# Declarations {-}
+# Deklarasi {-}
 
-**Author contribution.** [TULIS: Dylan ..., Nabil ..., Huda ...]
+**Kontribusi penulis.** DPP: kontrak kode dan penyiapan data, penulisan proposal dan naskah, integrasi, serta review. MMU: implementasi dan pelatihan U-Net, tuning CLAHE, 36 pelatihan Percobaan 1, serta rancangan dan pelatihan Percobaan 2 (dua head, augmentasi kuat, few-shot, alarm A3). NRZ: kontrol kualitas data, protokol evaluasi, alarm A1/A2, analisis statistik, tabel, gambar, dan analisis Percobaan 2.
 
-**Funding statement.** [TULIS]
+**Pendanaan.** [TULIS: atau "Penelitian ini tidak menerima pendanaan khusus."]
 
-**Conflict of interest.** The authors declare no conflict of interest.
+**Konflik kepentingan.** Para penulis menyatakan tidak ada konflik kepentingan.
 
-**Additional information.** No additional information is available for this paper.
+**Informasi tambahan.** Tidak ada informasi tambahan untuk artikel ini.
 
-# Data and Software Availability Statements {-}
+# Ketersediaan Data dan Perangkat Lunak {-}
 
-[TULIS: tautan dataset Danilov dkk. dan repositori kode.]
+[TULIS: tautan dataset Danilov dkk. (doi: 10.17632/8gf9vpkhgy.2) dan repositori kode.]
 
-# References {-}
+# Daftar Pustaka {-}
 
 [[references]]

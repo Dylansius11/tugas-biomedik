@@ -1,20 +1,24 @@
 # Daftar pustaka gaya IEEE. Kunci dipakai di naskah sebagai [@kunci]; nomor diberikan otomatis
-# menurut urutan kutipan pertama. Sumber data: paper/proposal/REFERENSI.md (status cek ada di sana).
-# [TULIS] = lengkapi nama semua penulis (template: jangan pakai "et al." bila < 6 penulis), judul, volume, halaman.
-who2024: 'World Health Organization, "Global tuberculosis report 2024," Geneva, 2024.'
-qin2024: '[TULIS: penulis], "[TULIS: judul]," Lancet Digit. Health, 2024, doi: 10.1016/S2589-7500(24)00118-3.'
-xue2023: '[TULIS: penulis], "[TULIS: judul]," Diagnostics, vol. 13, no. 6, 2023, doi: 10.3390/diagnostics13061068.'
-gonzalez2022: '[TULIS: penulis], "[TULIS: judul]," Med. Image Anal., 2022, doi: 10.1016/j.media.2022.102596.'
-wang2024: '[TULIS: penulis], "[TULIS: judul]," PLoS ONE, 2024, doi: 10.1371/journal.pone.0299623.'
-bassi2022: 'P. R. A. S. Bassi and R. Attux, "[TULIS: judul]," Res. Biomed. Eng., 2022, doi: 10.1007/s42600-022-00242-y.'
-mabina2025: '[TULIS: penulis], "[TULIS: judul]," J. Appl. Inform. Comput., vol. 9, no. 4, 2025, doi: 10.30871/jaic.v9i4.9869.'
-ahmad2025: '[TULIS: penulis], "[TULIS: judul]," Algorithms, vol. 18, no. 12, 2025, doi: 10.3390/a18120796.'
-danilov2022: '[TULIS: penulis], "[TULIS: judul]," Sci. Rep., vol. 12, 2022, doi: 10.1038/s41598-022-15013-z.'
-din2025: '[TULIS: penulis], "[TULIS: judul]," Bioengineering, vol. 12, no. 2, 2025, doi: 10.3390/bioengineering12020167.'
-azhar2025: '[TULIS: penulis], "[TULIS: judul]," Int. J. Adv. Comput. Sci. Appl., vol. 16, no. 1, 2025, doi: 10.14569/IJACSA.2025.0160161.'
-singthongchai2025: '[TULIS: penulis], "[TULIS: judul]," J. Imaging, vol. 12, no. 1, 2025, doi: 10.3390/jimaging12010014.'
-zhou2023: '[TULIS: penulis], "Domain generalization: A survey," IEEE Trans. Pattern Anal. Mach. Intell., 2023, doi: 10.1109/TPAMI.2022.3195549.'
-mohdisa2021: '[TULIS: penulis], "[TULIS: judul]," F1000Research, 2021, doi: 10.12688/f1000research.73236.1.'
-isensee2021: '[TULIS: penulis], "nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation," Nat. Methods, vol. 18, pp. 203-211, 2021, doi: 10.1038/s41592-020-01008-z.'
-maierhein2024: '[TULIS: penulis], "Metrics reloaded: recommendations for image analysis validation," Nat. Methods, 2024, doi: 10.1038/s41592-023-02151-z.'
-mustapha2025: '[TULIS: penulis], "[TULIS: judul]," J. Radiat. Res. Appl. Sci., 2025, doi: 10.1016/j.jrras.2025.101650.'
+# menurut urutan kutipan pertama.
+# Metadata (penulis, judul, jurnal, volume, nomor, halaman, tahun) dicek ke Crossref lewat DOI, 1 Des 2026.
+# Aturan template: tulis semua penulis bila < 6 orang; "et al." hanya untuk >= 6 penulis.
+# Status klaim yang dikutip ada di paper/proposal/REFERENSI.md.
+who2024: 'World Health Organization, "Global tuberculosis report 2024," World Health Organization, Geneva, Switzerland, 2024.'
+qin2024: 'Z. Z. Qin et al., "Computer-aided detection of tuberculosis from chest radiographs in a tuberculosis prevalence survey in South Africa: external validation and modelled impacts of commercially available artificial intelligence software," Lancet Digit. Health, vol. 6, no. 9, pp. e605–e613, 2024, doi: 10.1016/S2589-7500(24)00118-3.'
+xue2023: 'Z. Xue, F. Yang, S. Rajaraman, G. Zamzmi, and S. Antani, "Cross dataset analysis of domain shift in CXR lung region detection," Diagnostics, vol. 13, no. 6, Art. no. 1068, 2023, doi: 10.3390/diagnostics13061068.'
+gonzalez2022: 'C. González et al., "Distance-based detection of out-of-distribution silent failures for Covid-19 lung lesion segmentation," Med. Image Anal., vol. 82, Art. no. 102596, 2022, doi: 10.1016/j.media.2022.102596.'
+wang2024: 'Y. Wang et al., "Enhancing semantic segmentation in chest X-ray images through image preprocessing: ps-KDE for pixel-wise substitution by kernel density estimation," PLoS ONE, vol. 19, no. 6, Art. no. e0299623, 2024, doi: 10.1371/journal.pone.0299623.'
+bassi2022: 'P. R. A. S. Bassi and R. Attux, "Covid-19 detection using chest X-rays: is lung segmentation important for generalization?," Res. Biomed. Eng., vol. 38, no. 4, pp. 1121–1139, 2022, doi: 10.1007/s42600-022-00242-y.'
+mabina2025: 'I. F. Mabina, C. A. Sari, and E. H. Rachmawanto, "Lung segmentation in X-ray images of tuberculosis patients using U-Net with CLAHE preprocessing," J. Appl. Inform. Comput., vol. 9, no. 4, pp. 1346–1353, 2025, doi: 10.30871/jaic.v9i4.9869.'
+ahmad2025: 'M. S. Z. Ahmad, N. A. Ab. Aziz, H. S. Lim, A. K. Ghazali, and A. A. Latiff, "Impact of image enhancement using contrast-limited adaptive histogram equalization (CLAHE), anisotropic diffusion, and histogram equalization on spine X-ray segmentation with U-Net, Mask R-CNN, and transfer learning," Algorithms, vol. 18, no. 12, Art. no. 796, 2025, doi: 10.3390/a18120796.'
+danilov2022: 'V. V. Danilov et al., "Automatic scoring of COVID-19 severity in X-ray imaging based on a novel deep learning workflow," Sci. Rep., vol. 12, no. 1, Art. no. 12791, 2022, doi: 10.1038/s41598-022-15013-z.'
+din2025: 'S. Din, M. Shoaib, and E. Serpedin, "CXR-Seg: A novel deep learning network for lung segmentation from chest X-ray images," Bioengineering, vol. 12, no. 2, Art. no. 167, 2025, doi: 10.3390/bioengineering12020167.'
+azhar2025: 'A. N. bin Azhar, N. S. Sani, and L. L. X. Wei, "Enhancing COVID-19 detection in X-ray images through deep learning models with different image preprocessing techniques," Int. J. Adv. Comput. Sci. Appl., vol. 16, no. 1, 2025, doi: 10.14569/IJACSA.2025.0160161.'
+# Terbit daring 28 Des 2025, tetapi masuk volume 12 (2026). MDPI mengutipnya sebagai "2026, 12, 14"; pilih satu dan konsisten.
+singthongchai2025: 'J. Singthongchai and T. Wangkhamhan, "Adaptive normalization enhances the generalization of deep learning model in chest X-ray classification," J. Imaging, vol. 12, no. 1, Art. no. 14, 2026, doi: 10.3390/jimaging12010014.'
+# Crossref masih mencatat versi early access (2022, hal. 1–20). Versi cetak: vol. 45, no. 4, hal. 4396–4415, 2023; cocokkan di IEEE Xplore.
+zhou2023: 'K. Zhou, Z. Liu, Y. Qiao, T. Xiang, and C. C. Loy, "Domain generalization: A survey," IEEE Trans. Pattern Anal. Mach. Intell., vol. 45, no. 4, pp. 4396–4415, 2023, doi: 10.1109/TPAMI.2022.3195549.'
+mohdisa2021: 'W.-N. Mohd-Isa, J. Joseph, N. Hashim, and N. Salih, "Enhancement of digitized X-ray films using contrast-limited adaptive histogram equalization (CLAHE)," F1000Research, vol. 10, Art. no. 1051, 2021, doi: 10.12688/f1000research.73236.1.'
+isensee2021: 'F. Isensee, P. F. Jaeger, S. A. A. Kohl, J. Petersen, and K. H. Maier-Hein, "nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation," Nat. Methods, vol. 18, no. 2, pp. 203–211, 2021, doi: 10.1038/s41592-020-01008-z.'
+maierhein2024: 'L. Maier-Hein et al., "Metrics reloaded: recommendations for image analysis validation," Nat. Methods, vol. 21, no. 2, pp. 195–212, 2024, doi: 10.1038/s41592-023-02151-z.'
+mustapha2025: 'B. Mustapha, Y. Zhou, B. Nawel, S. Chunyan, and X. Zhitao, "Optimized attention U-Net for enhanced lung and area of infection segmentation in chest X-rays and CT scans," J. Radiat. Res. Appl. Sci., vol. 18, no. 3, Art. no. 101650, 2025, doi: 10.1016/j.jrras.2025.101650.'

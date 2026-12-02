@@ -36,6 +36,8 @@ CHECKS: list[tuple[str, str, str, list[str]]] = [
     ("nabil/exp2-b", "B2", "Tabel utama B (T1-T7 versi E0/E1/E2)", ["results/exp2/main/tables/T2_arms.csv", "results/exp2/main/tables/T6_readiness.csv"]),
     ("nabil/exp2-b", "B3", "Gambar + dokumen hasil B", ["results/exp2/main/figures/F1_dice_box.png", "docs/HASIL-NABIL-PERCOBAAN-2-B.md"]),
     ("nabil/paper", "P1", "Generator artikel + kerangka naskah", ["paper/artikel/build_paper.py", "paper/artikel/naskah.md"]),
+    ("nabil/paper", "P2", "Tata letak IJAIN, naskah Indonesia, sensitivitas citra ditandai",
+     ["paper/artikel/TEMPLATE BIOMEDIK.pdf", "results/exp2/main/tables/T10_sensitivity_flagged.csv"]),
 ]
 
 

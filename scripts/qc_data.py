@@ -264,6 +264,7 @@ def main() -> None:
     ap.add_argument("--n-samples", type=int, default=20, help="Samples per source in qc_{source}.png")
     ap.add_argument("--max-hamming", type=int, default=None, help="Maximum dHash Hamming distance (default: config qc.dhash_max_hamming)")
     ap.add_argument("--config", default=None, help="Override config YAML path")
+    ap.add_argument("--flags-only", action="store_true", help="Only rewrite tables/qc_flags.csv from config qc.flagged")
     args = ap.parse_args()
 
     cfg = load_config(args.config) if args.config else load_config()
@@ -275,6 +276,12 @@ def main() -> None:
     out_dir = Path(args.out)
     if not out_dir.is_absolute():
         out_dir = ROOT / out_dir
+
+    if args.flags_only:
+        flags = flagged_table(load_manifest(proc_dir), cfg.get("qc", {}).get("flagged", {}))
+        flags.to_csv(out_dir / "tables" / "qc_flags.csv", index=False)
+        print(f"qc_flags.csv: {len(flags)} citra ditandai")
+        return
 
     summary_df, dup_df, suspects = run_qc(
         proc_dir,

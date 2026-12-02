@@ -1,4 +1,7 @@
-# Artikel (template gaya IJAIN)
+# Artikel (tata letak template IJAIN)
+
+Bahasa Indonesia, judul Indonesia, abstrak dua bahasa (`abstrak` + `abstract`, `kata_kunci` + `keywords`
+di front matter), header dan footer jurnal dikosongkan.
 
 Naskah ditulis di `naskah.md`, lalu `build_paper.py` mengubahnya menjadi `out/artikel.docx`.
 
@@ -22,8 +25,13 @@ Exit code 1 bila ada kesalahan (angka tidak ketemu, referensi tidak ada, gambar 
 - Pemisah desimal diatur di front matter (`decimal: "."` untuk bahasa Inggris, `","` untuk bahasa Indonesia).
 
 ## Template
-Taruh template Word asli di `template/template.docx`. Kalau berkas itu ada, builder memakai style
-milik template (Heading 1–5, `figure caption`, `table head`, `references`, `bullet list`), margin, dan
-kolomnya, serta tidak memberi nomor heading secara manual (template yang memberi nomor).
-Kalau belum ada, dipakai format cadangan `FALLBACK` di `build_paper.py`. Nilai yang ditandai
-TEBAKAN di sana belum tercantum di ekspor Markdown template dan harus dicocokkan dengan versi Word aslinya.
+`TEMPLATE BIOMEDIK.pdf` adalah acuan tata letak. `TEMPLATE BIOMEDIK.docx` sebenarnya berkas Word 97-2003 (.doc)
+yang diberi ekstensi .docx, jadi tidak bisa dibaca python-docx. Angka tata letak (margin kiri 3,0 cm, kanan 2,4 cm,
+isi 11 pt dengan inden 0,5 cm, Heading 1 tebal 12 pt, Heading 2 tebal 11 pt, keterangan 10 pt, pustaka 10 pt,
+kotak INFO ARTIKEL 7 pt dan ABSTRAK 10 pt) diukur dari PDF dan disimpan di `LAYOUT` dalam `build_paper.py`.
+
+Kalau suatu saat ada template Word asli yang bisa dibaca, simpan sebagai `template/template.docx`. Builder akan
+memakai style milik template itu dan tidak memberi nomor heading secara manual.
+
+Nomor tabel/gambar yang disebut di teks (mis. "Tabel 6") masih ditulis tangan: cek ulang setelah menambah atau
+memindah tabel.
