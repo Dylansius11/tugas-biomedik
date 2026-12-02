@@ -1,5 +1,5 @@
 id,split,reason,action
 darwin/00006967_fff49165-b22d-4bb4-b9d1-d5d62c52436c.annot.original,test,"kotak anotasi tercetak di citra, mask paru kanan ikut berbentuk kotak","dipertahankan, ditandai"
-shenzhen/CHNCXR_0074_0,train,mask diduga terlalu sempit (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas (keputusan 01-12-2026),"dipertahankan, ditandai"
-shenzhen/CHNCXR_0075_0,train,mask diduga terlalu sempit (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas (keputusan 01-12-2026),"dipertahankan, ditandai"
-shenzhen/CHNCXR_0076_0,test,mask diduga terlalu sempit (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas (keputusan 01-12-2026),"dipertahankan, ditandai"
+shenzhen/CHNCXR_0074_0,train,"kasus terburuk berurutan (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas, kelebihannya hampir semua di sisi medial; mask terlalu sempit atau prediksi masuk mediastinum, perlu ditinjau (02-12-2026)","dipertahankan, ditandai"
+shenzhen/CHNCXR_0075_0,train,"kasus terburuk berurutan (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas, kelebihannya hampir semua di sisi medial; mask terlalu sempit atau prediksi masuk mediastinum, perlu ditinjau (02-12-2026)","dipertahankan, ditandai"
+shenzhen/CHNCXR_0076_0,test,"kasus terburuk berurutan (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas, kelebihannya hampir semua di sisi medial; mask terlalu sempit atau prediksi masuk mediastinum, perlu ditinjau (02-12-2026)","dipertahankan, ditandai"

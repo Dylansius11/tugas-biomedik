@@ -36,9 +36,9 @@ qc:
   verify_min_corr: 0.99          # duplikat sejati bila korelasi >= ini
   flagged:                       # citra yang ditandai, tidak dibuang (keputusan sementara 26-11-2026)
     darwin/00006967_fff49165-b22d-4bb4-b9d1-d5d62c52436c.annot.original: "kotak anotasi tercetak di citra, mask paru kanan ikut berbentuk kotak"
-    shenzhen/CHNCXR_0074_0: "mask diduga terlalu sempit (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas (keputusan 01-12-2026)"
-    shenzhen/CHNCXR_0075_0: "mask diduga terlalu sempit (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas (keputusan 01-12-2026)"
-    shenzhen/CHNCXR_0076_0: "mask diduga terlalu sempit (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas (keputusan 01-12-2026)"
+    shenzhen/CHNCXR_0074_0: "kasus terburuk berurutan (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas, kelebihannya hampir semua di sisi medial; mask terlalu sempit atau prediksi masuk mediastinum, perlu ditinjau (02-12-2026)"
+    shenzhen/CHNCXR_0075_0: "kasus terburuk berurutan (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas, kelebihannya hampir semua di sisi medial; mask terlalu sempit atau prediksi masuk mediastinum, perlu ditinjau (02-12-2026)"
+    shenzhen/CHNCXR_0076_0: "kasus terburuk berurutan (rontgen anak AP): prediksi semua lengan menutupi >= 96% mask tapi 52-70% lebih luas, kelebihannya hampir semua di sisi medial; mask terlalu sempit atau prediksi masuk mediastinum, perlu ditinjau (02-12-2026)"
 
 # Percobaan 2 (docs/PLAN-PERCOBAAN-2.md). Post-hoc, approved by Dylan. Does not change the 36 main runs above.
 exp2:

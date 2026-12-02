@@ -38,6 +38,8 @@ CHECKS: list[tuple[str, str, str, list[str]]] = [
     ("nabil/paper", "P1", "Generator artikel + kerangka naskah", ["paper/artikel/build_paper.py", "paper/artikel/naskah.md"]),
     ("nabil/paper", "P2", "Tata letak IJAIN, naskah Indonesia, sensitivitas citra ditandai",
      ["paper/artikel/TEMPLATE BIOMEDIK.pdf", "results/exp2/main/tables/T10_sensitivity_flagged.csv"]),
+    ("nabil/paper", "P3", "Draf lengkap naskah (isi semua [TULIS])", ["paper/artikel/naskah.md"]),
+    ("nabil/paper", "P4", "Gambar naskah G1-G6 diperbaiki", ["results/paper/figures/G6_worst_e2.png", "scripts/paper_figures.py"]),
 ]
 
 

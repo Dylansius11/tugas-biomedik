@@ -69,7 +69,7 @@ Sama dengan skenario A. Darwin turun dari sekitar 96% gagal ke 29% (k = 10) dan 
 ## Kasus terburuk (F5)
 
 - Darwin: rontgen anak dengan pneumonia, model hanya menandai sebagian paru.
-- Shenzhen: `CHNCXR_0074_0`–`0076_0` (rontgen anak AP berurutan). Prediksi lebih luas dari mask asli yang tampak sempit. Kandidat masalah anotasi, perlu dicek Dylan.
+- Shenzhen: `CHNCXR_0074_0`–`0076_0` (rontgen anak AP berurutan). Prediksi menutupi hampir seluruh mask asli tetapi lebih luas, dan sekitar 91% kelebihannya ada di sisi medial (`results/paper/tables/excess_location.csv`). Koreksi 2 Des 2026: catatan awal "mask tampak sempit" belum terbukti; bisa juga prediksi yang masuk mediastinum (lebih mungkin). Ditandai di `qc_flags.csv`, uji sensitivitas di T10 (kesimpulan tidak berubah), perlu ditinjau Dylan.
 
 ## Lampiran: RM2 lama (CLAHE) dari Percobaan 1
 
