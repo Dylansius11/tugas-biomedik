@@ -97,8 +97,31 @@ def _cast(v: str):
     return {"true": True, "false": False}.get(v.lower(), v)
 
 
+CONFIG = ROOT / "configs" / "default.yaml"
+
+
+def lookup_cfg(spec: str, decimal: str = ".") -> str:
+    """'cfg:train.max_epochs' atau 'cfg:exp2.strong_aug.scale.0 | .2f' -> nilai dari configs/default.yaml."""
+    parts = [p.strip() for p in spec[len("cfg:"):].split("|")]
+    v = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    for key in parts[0].split("."):
+        try:
+            v = v[int(key)] if isinstance(v, list) else v[key]
+        except (KeyError, IndexError, ValueError, TypeError):
+            raise ValueError(f"kunci config tidak ada: {parts[0]}") from None
+    if isinstance(v, (dict, list)):
+        raise ValueError(f"{parts[0]} bukan satu nilai, tambahkan kunci/indeks")
+    out = format(v, parts[1]) if len(parts) > 1 else str(v)
+    if isinstance(v, int) and len(parts) == 1 and abs(v) >= 10000:
+        out = f"{v:,}".replace(",", " ")
+        out = out.replace(" ", "." if decimal == "," else ",")
+    return out.replace(".", decimal) if decimal != "." and not (isinstance(v, int) and abs(v) >= 10000) else out
+
+
 def lookup(spec: str, decimal: str = ".") -> str:
     """'exp2/main/tables/T2_arms | fold=ho_shenzhen, arm=E2 | mean_diff_dice | .3f' -> '0.055'."""
+    if spec.strip().startswith("cfg:"):
+        return lookup_cfg(spec.strip(), decimal)
     parts = [p.strip() for p in spec.split("|")]
     if len(parts) not in (3, 4):
         raise ValueError(f"placeholder harus 'tabel | filter | kolom [| format]': {{{{{spec}}}}}")
@@ -265,7 +288,8 @@ def resolve_text(doc: Doc, text: str) -> str:
     """Isi placeholder angka dan ubah sitasi jadi [n]. Kesalahan dikumpulkan, tidak langsung berhenti."""
     def num(m):
         try:
-            return lookup(m.group(1), doc.meta.get("decimal", "."))
+            out = lookup(m.group(1), doc.meta.get("decimal", "."))
+            return "−" + out[1:] if out.startswith("-") else out  # tanda minus, bukan tanda hubung
         except (ValueError, KeyError) as e:
             doc.errors.append(str(e))
             return "[??]"

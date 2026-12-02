@@ -41,3 +41,11 @@ def test_full_manuscript_builds_without_errors(tmp_path):
     doc = B.build(B.HERE / "naskah.md", B.HERE / "referensi.yaml", tmp_path / "a.docx", use_template=False)
     assert doc.errors == []
     assert (tmp_path / "a.docx").stat().st_size > 50_000
+
+
+def test_config_placeholders_use_decimal_comma_and_thousands_dot():
+    assert B.lookup("cfg:metrics.failure_dice | .2f", ",") == "0,90"
+    assert B.lookup("cfg:stats.bootstrap", ",") == "10.000"
+    assert B.lookup("cfg:readiness.max_failure_rate | .0%", ",") == "5%"
+    with pytest.raises(ValueError, match="kunci config"):
+        B.lookup("cfg:train.tidak_ada")

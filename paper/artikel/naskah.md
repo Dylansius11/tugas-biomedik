@@ -1,103 +1,157 @@
 ---
-title: "[TULIS: judul bahasa Indonesia, huruf kapital di awal kata, tanpa singkatan]"
+title: "Kesiapan Segmentasi Paru pada Rontgen Thorax Lintas Sumber Data: Peran Peningkatan Kontras, Konvensi Label, dan Alarm Tanpa Label"
 authors:
   - {name: Dylansius Putra Prasetio, aff: a, corresponding: true, email: "[TULIS: email]"}
   - {name: Nabil Riano Zaky, aff: a, email: "[TULIS: email]"}
   - {name: Muh Misbah Ulhuda, aff: a, email: "[TULIS: email]"}
 affiliations:
-  a: "[TULIS: Program Studi, Universitas Sebelas Maret, Jl. Ir. Sutami 36A, Surakarta 57126, Indonesia]"
+  a: "[TULIS: Program Studi], Universitas Sebelas Maret, Jl. Ir. Sutami 36A, Surakarta 57126, Indonesia"
 lang: id
 decimal: ","
 abstrak: |
-  [TULIS: abstrak bahasa Indonesia, maksimal sekitar 200 kata, diisi setelah bab Hasil selesai. Isi: masalah,
-  desain dua tahap (Percobaan 1 sebagai benchmark, Percobaan 2 sebagai model yang dikembangkan), angka utama, simpulan.]
+  Model segmentasi paru pada rontgen thorax sering dilatih di satu sumber data lalu dipakai di sumber lain, padahal
+  pergeseran sumber dapat menurunkan performanya tanpa diketahui. Penelitian ini menilai kesiapan segmentasi paru lintas
+  sumber dalam dua tahap dengan skema *leave-one-source-out* pada tiga sumber (Darwin, Montgomery, Shenzhen). Tahap
+  pertama menjadi pembanding: U-Net satu *head* dengan empat perlakuan kontras, yaitu tanpa peningkatan, *histogram
+  equalization*, CLAHE bawaan, dan CLAHE hasil tuning. Peningkatan kontras tidak menutup celah generalisasi. Tingkat
+  gagal (Dice < {{cfg:metrics.failure_dice | .2f}}) tetap {{tables/T1_gap | fold=ho_darwin, scenario=S0 | foreign_failure_rate_pct | .1f}}%
+  di Darwin dan {{tables/T1_gap | fold=ho_shenzhen, scenario=S0 | foreign_failure_rate_pct | .1f}}% di Shenzhen, dan
+  penyebab utamanya adalah perbedaan konvensi label antar sumber. Tahap kedua, yang dirancang dari temuan tersebut,
+  menambahkan satu *head* per konvensi label dan augmentasi kuat. Model ini menurunkan tingkat gagal Shenzhen menjadi
+  {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E2 | foreign_failure_rate_pct | .1f}}% dan menaikkan Dice
+  sumber asing secara bermakna di ketiga sumber, tetapi tidak menolong Darwin yang konvensi labelnya belum pernah dilihat
+  model. Pada Darwin, adaptasi dengan 10 citra berlabel menurunkan tingkat gagal menjadi
+  {{exp2/main/tables/T8_fewshot | fold=ho_darwin, k=10, model=E2+k | fail_pct_seed_mean | .1f}}%. Alarm berbasis entropi
+  prediksi makin berguna saat modelnya lebih baik (AUROC Shenzhen
+  {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E0, alarm=A2 | auroc | .2f}} menjadi
+  {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E2, alarm=A2 | auroc | .2f}}), sedangkan alarm jarak histogram
+  tidak berguna. Karena tahap kedua bersifat post-hoc, temuan ini perlu dikonfirmasi pada sumber data keempat.
 kata_kunci:
   - Segmentasi paru
   - Rontgen thorax
   - Pergeseran domain
   - Kesiapan penerapan
-  - "[TULIS: 1 lagi, mis. Skrining tuberkulosis]"
+  - Skrining tuberkulosis
 abstract: |
-  [TULIS: terjemahan bahasa Inggris dari abstrak di atas.]
+  Lung segmentation models for chest X-rays are often trained on one data source and deployed on another, although a
+  change of source can silently degrade them. This study assesses cross-source readiness of lung segmentation in two
+  stages using leave-one-source-out evaluation on three sources (Darwin, Montgomery, Shenzhen). The first stage is a
+  benchmark: a single-head U-Net under four contrast treatments, namely no enhancement, histogram equalization, default
+  CLAHE, and tuned CLAHE. Contrast enhancement did not close the generalization gap. The failure rate
+  (Dice < {{cfg:metrics.failure_dice | .2f}}) remained {{tables/T1_gap | fold=ho_darwin, scenario=S0 | foreign_failure_rate_pct | .1f}}%
+  on Darwin and {{tables/T1_gap | fold=ho_shenzhen, scenario=S0 | foreign_failure_rate_pct | .1f}}% on Shenzhen, mainly
+  because the sources follow different label conventions. The second stage, designed from these findings, adds one
+  output head per label convention and strong augmentation. It reduced the Shenzhen failure rate to
+  {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E2 | foreign_failure_rate_pct | .1f}}% and significantly raised
+  foreign-source Dice on all three sources, but did not help Darwin, whose label convention the model had never seen.
+  On Darwin, adapting with 10 labelled images lowered the failure rate to
+  {{exp2/main/tables/T8_fewshot | fold=ho_darwin, k=10, model=E2+k | fail_pct_seed_mean | .1f}}%. An alarm based on
+  prediction entropy became more useful as the model improved (Shenzhen AUROC
+  {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E0, alarm=A2 | auroc | .2f}} to
+  {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E2, alarm=A2 | auroc | .2f}}), whereas a histogram-distance
+  alarm was not useful. Because the second stage is post hoc, these findings need confirmation on a fourth data source.
 keywords:
   - Lung segmentation
   - Chest X-ray
   - Domain shift
   - Deployment readiness
-  - "[TULIS: padanan kata kunci kelima]"
+  - Tuberculosis screening
 ---
 
 <!--
 Alur naskah (keputusan 1 Des 2026): Percobaan 2 = hasil utama, Percobaan 1 = benchmark dan alasan desain.
-Semua angka memakai placeholder {{...}}, jangan ketik angka hasil secara manual.
+Semua angka hasil memakai placeholder {{...}} dari results/*.csv, angka pengaturan dari {{cfg:...}}.
+Nomor tabel/gambar di teks ditulis tangan: Tabel 1 data, 2 temuan->keputusan, 3 Percobaan 1, 4 celah, 5 lengan,
+6 alarm, 7 sensitivitas; Gambar 1 grid CLAHE, 2 celah, 3 sebaran Dice, 4 alarm, 5 few-shot, 6 kasus terburuk.
 Bangun: python paper/artikel/build_paper.py   (cek saja: --check)
 -->
 
 # Pendahuluan
 
-[TULIS: beban TB dan peran skrining rontgen thorax; ringkas dari proposal 2.1] [@who2024; @qin2024].
+Tuberkulosis (TB) masih menjadi beban kesehatan besar di Indonesia. Pada 2023 Indonesia menyumbang sekitar 10% kasus TB dunia, kedua setelah India, dan sekitar 14% kasus TB tahun itu diperkirakan belum terdiagnosis [@who2024]. Skrining dengan rontgen thorax membantu menemukan kasus lebih awal, dan kini sering dibantu perangkat lunak deteksi berbantuan komputer. Evaluasi eksternal terhadap dua belas produk komersial seperti ini menunjukkan bahwa pemilihan ambang untuk populasi yang berbeda masih kurang dipahami [@qin2024].
 
-[TULIS: segmentasi paru sebagai langkah awal dan dampak kesalahannya] [@bassi2022].
+Banyak sistem seperti itu berangkat dari segmentasi paru, yaitu memisahkan area paru dari tulang rusuk, jantung, dan latar. Bagian paru yang terlewat tidak ikut diperiksa, dan kesalahan pada langkah ini terbawa ke langkah sesudahnya. Pada klasifikasi COVID-19, menambahkan segmentasi paru sebelum klasifikasi menaikkan akurasi pada data eksternal, meskipun akurasinya tetap jauh di bawah angka validasi internal [@bassi2022]. Kombinasi U-Net dengan peningkatan kontras sudah banyak dilaporkan memberi Dice tinggi, misalnya pada Shenzhen dan Montgomery [@mabina2025], dengan varian arsitektur seperti *attention* U-Net [@mustapha2025] dan jaringan khusus segmentasi paru [@din2025]. Namun angka-angka tersebut umumnya diukur pada data yang satu sumber dengan data latih.
 
-[TULIS: pergeseran sumber data menurunkan performa; pertanyaan utamanya adalah kesiapan model di sumber baru] [@zhou2023; @xue2023].
+Model biasanya dilatih di satu tempat lalu dipakai di tempat lain. Sumber data berbeda dalam alat rontgen, paparan, populasi, dan cara anotasi, dan pergeseran sebaran seperti ini diketahui menurunkan performa model [@zhou2023]. Pada deteksi area paru, perbedaan antar dataset tampak pada metadata, tampilan citra, dan fitur jaringan terlatih [@xue2023]. Karena itu, sebelum model dipakai di sumber baru, pertanyaan yang paling berguna adalah apakah model itu sudah siap dipakai di sana, sebaiknya tanpa harus menyiapkan *mask* baru.
 
-[TULIS: celah penelitian. Studi CLAHE umumnya dievaluasi di dalam satu dataset; belum ada evaluasi leave-one-source-out penuh beserta alarm tanpa label] [@mohdisa2021; @wang2024; @mabina2025].
+Peningkatan kontras, terutama *Contrast Limited Adaptive Histogram Equalization* (CLAHE), adalah pra-pemrosesan yang paling sering dipakai pada rontgen thorax. CLAHE menyetarakan histogram per ubin dan membatasi penguatan dengan *clip limit* [@mohdisa2021]. Manfaatnya tidak seragam: pada segmentasi rontgen tulang belakang efeknya bergantung pada arsitektur [@ahmad2025], pada segmentasi paru JSRT metode lain bisa lebih baik di sebagian struktur [@wang2024], dan pada klasifikasi rontgen CLAHE menaikkan akurasi latih tetapi tidak akurasi validasi [@azhar2025]. Normalisasi adaptif membantu pada data berkontras stabil tetapi tidak pada data yang heterogen [@singthongchai2025]. Untuk mengenali kegagalan tanpa label, jarak pada ruang fitur pernah dipakai untuk mendeteksi kegagalan diam-diam segmentasi lesi COVID-19 pada CT [@gonzalez2022].
 
-[TULIS: kontribusi, 3 butir: (1) benchmark lintas sumber untuk CLAHE/HE, (2) model dua head + augmentasi kuat yang dirancang dari temuan benchmark, (3) alarm kesiapan tanpa label.]
+Dalam penelusuran kami, belum ada studi yang menguji peningkatan kontras pada segmentasi paru dengan skema *leave-one-source-out* penuh sekaligus menghubungkannya dengan keputusan kesiapan tanpa label. Penelitian ini mengisi celah itu dalam dua tahap. Kontribusinya adalah sebagai berikut.
+
+- Benchmark lintas sumber (Percobaan 1) untuk empat perlakuan kontras, dengan parameter CLAHE yang dituning hanya pada data validasi sumber latih.
+- Model yang dikembangkan dari temuan benchmark (Percobaan 2), yaitu U-Net dengan satu *head* per konvensi label dan augmentasi kuat, beserta adaptasi *few-shot* untuk konvensi label baru.
+- Alarm tanpa label dan aturan kesiapan yang dievaluasi terhadap kegagalan sebenarnya, termasuk uji sensitivitas terhadap citra yang anotasinya diragukan.
 
 # Metode
 
 ## Data dan Kontrol Kualitas
 
-[TULIS: 3 sumber (Darwin, Montgomery, Shenzhen) dari koleksi Danilov dkk., jumlah citra, konvensi mask berbeda (paru terlihat vs anatomis). QC: 860 kandidat duplikat lintas sumber, 0 terverifikasi.] [@danilov2022].
+Data berasal dari koleksi citra rontgen thorax dengan *mask* paru dari tiga sumber, yaitu Darwin, Montgomery, dan Shenzhen [@danilov2022]. Shenzhen dan Montgomery berasal dari program skrining TB, sedangkan Darwin berasal dari koleksi COVID-19 dan pneumonia dengan kondisi pengambilan yang beragam, sehingga Darwin berperan sebagai uji tekanan. Darwin diambil {{cfg:data.darwin_sample}} citra secara acak setelah pasangan dengan *mask* kosong dibuang. Semua citra diubah ke *grayscale* {{cfg:data.image_size}}×{{cfg:data.image_size}} piksel dan *mask* dibinerkan. Tabel 1 merangkum ketiga sumber.
 
-Empat citra ditandai tetapi tetap dipakai: satu citra Darwin yang memuat kotak anotasi tercetak, dan tiga citra Shenzhen (CHNCXR_0074_0 sampai CHNCXR_0076_0) yang mask-nya diduga terlalu sempit. Pengaruh keempat citra ini diuji terpisah dengan uji sensitivitas (subbab 3.6).
+Table: Sumber data dan konvensi label
+| Sumber | Citra | Rerata luas *mask* | Konvensi label |
+|---|---|---|---|
+| Darwin | {{tables/qc_summary \| source=darwin \| n_images}} | {{tables/qc_summary \| source=darwin \| mask_area_frac_mean \| .1%}} | paru anatomis |
+| Montgomery | {{tables/qc_summary \| source=montgomery \| n_images}} | {{tables/qc_summary \| source=montgomery \| mask_area_frac_mean \| .1%}} | paru terlihat |
+| Shenzhen | {{tables/qc_summary \| source=shenzhen \| n_images}} | {{tables/qc_summary \| source=shenzhen \| mask_area_frac_mean \| .1%}} | paru terlihat |
+
+Konvensi label ditentukan dari pemeriksaan visual *mask* asli. *Mask* Darwin mencakup paru anatomis, termasuk bagian di belakang jantung dan diafragma, sedangkan Montgomery dan Shenzhen hanya menandai paru yang terlihat. Perbedaan ini juga tampak pada rerata luas *mask* di Tabel 1. Kandidat duplikat lintas sumber dicari dengan *perceptual hash*, lalu diverifikasi dengan korelasi piksel; tidak ada kandidat yang terbukti duplikat. Empat citra ditandai tetapi tetap dipakai: satu citra Darwin yang memuat kotak anotasi tercetak, dan tiga citra Shenzhen (CHNCXR_0074_0 sampai CHNCXR_0076_0) yang *mask*-nya diduga terlalu sempit. Pengaruh keempat citra ini diuji terpisah (subbab 3.6).
 
 ## Protokol Evaluasi
 
-[TULIS: leave-one-source-out, 3 lipatan; kelompok validasi / dalam sumber / sumber asing; 3 seed; Dice per citra dirata-ratakan atas seed; gagal = Dice < 0,90; metrik pendamping IoU, HD95, cakupan] [@maierhein2024].
+Evaluasi memakai skema *leave-one-source-out* dengan tiga lipatan. Tiap sumber dibagi menjadi 80% latih, 10% validasi, dan 10% uji dalam sumber. Pada tiap lipatan, dua sumber menjadi data latih dan validasi, sedangkan sumber ketiga seluruhnya menjadi uji sumber asing. Sumber asing tidak pernah dipakai untuk validasi, tuning, maupun penentuan ambang alarm. Selisih median Dice antara uji dalam sumber dan uji sumber asing disebut celah generalisasi.
+
+Prediksi diberi ambang {{cfg:postprocess.threshold | .1f}}, dipertahankan {{cfg:postprocess.keep_components}} komponen terbesar, ditutup dengan operasi *closing* {{cfg:postprocess.closing_kernel}}×{{cfg:postprocess.closing_kernel}}, lalu lubangnya diisi. Setiap citra dinilai dengan Dice, IoU, HD95, cakupan paru (bagian *mask* asli yang tertutup prediksi), dan galat luas, mengikuti anjuran memasangkan metrik tumpang tindih dengan metrik jarak batas [@maierhein2024]. Setiap konfigurasi dilatih dengan tiga *seed* ({{cfg:train.seeds.0}}, {{cfg:train.seeds.1}}, {{cfg:train.seeds.2}}), dan Dice per citra dirata-ratakan atas *seed*. Sebuah citra dinyatakan gagal bila Dice rata-ratanya di bawah {{cfg:metrics.failure_dice | .2f}}.
 
 ## Tahap 1: Benchmark (Percobaan 1)
 
-[TULIS: U-Net satu head; skenario S0 tanpa pra-pemrosesan, S1 HE, S2 CLAHE bawaan, S3 CLAHE hasil tuning per lipatan pada data validasi (grid clip limit × ukuran ubin); parameter S3 dari s3_params.csv] [@isensee2021].
+Model dasar adalah U-Net empat tingkat ({{cfg:train.filters.0}} sampai {{cfg:train.filters.3}} filter, *bottleneck* {{cfg:train.bottleneck}}) dengan satu *head* keluaran, *loss* BCE ditambah Dice, optimizer Adam dengan *learning rate* {{cfg:train.lr}}, *batch* {{cfg:train.batch_size}}, maksimal {{cfg:train.max_epochs}} epoch, dan *early stopping* setelah {{cfg:train.early_stop_patience}} epoch. Konfigurasi sederhana yang konsisten dipilih karena U-Net yang dikonfigurasi baik sudah menjadi pembanding kuat [@isensee2021]. Augmentasi hanya geometris (rotasi sampai {{cfg:train.augmentation.rotation_deg}} derajat, skala {{cfg:train.augmentation.scale.0 | .1f}} sampai {{cfg:train.augmentation.scale.1 | .1f}}) agar tidak bercampur dengan efek kontras.
+
+Empat skenario kontras dibandingkan: S0 tanpa peningkatan, S1 *histogram equalization* global, S2 CLAHE bawaan (*clip limit* {{cfg:clahe_default.clip_limit | .1f}}, grid {{cfg:clahe_default.tile_grid.0}}×{{cfg:clahe_default.tile_grid.1}}), dan S3 CLAHE hasil tuning. Untuk S3, dua belas kombinasi *clip limit* dan ukuran grid dicoba pada tiap lipatan, dan kombinasi dengan Dice validasi sumber latih tertinggi dipakai. Total ada 36 pelatihan (4 skenario × 3 lipatan × 3 *seed*).
 
 ## Tahap 2: Model yang Dikembangkan (Percobaan 2)
 
-Lengan E1 dan E2 dirancang setelah hasil Percobaan 1 diketahui, sehingga Percobaan 2 bersifat post-hoc. Parameternya ditetapkan satu kali sebelum pelatihan dan tidak diubah setelah hasil keluar, dan lengan akhir dipilih dari Dice validasi sumber latih, bukan dari sumber asing. Tabel 1 merangkum temuan Percobaan 1 yang mendasari tiap keputusan desain.
-
-[TULIS: E0 = S0 dari Percobaan 1 (tidak dilatih ulang); E1 = dua head (paru terlihat / anatomis), head untuk sumber asing dipilih dari metadata konvensi label; E2 = E1 + augmentasi kuat (rotasi, skala, translasi, gamma, kecerahan, kontras, blur, noise). Rincian arsitektur dan pelatihan dari Huda.]
+Lengan E1 dan E2 dirancang setelah hasil Percobaan 1 diketahui, sehingga Percobaan 2 bersifat post-hoc. Parameternya ditetapkan satu kali sebelum pelatihan dan tidak diubah setelah hasil keluar, dan lengan akhir dipilih dari Dice validasi sumber latih, bukan dari sumber asing. Tabel 2 merangkum temuan Percobaan 1 yang mendasari tiap keputusan desain.
 
 Table: Temuan Percobaan 1 dan keputusan desain Percobaan 2 yang didasarinya
 | Temuan Percobaan 1 | Keputusan pada Percobaan 2 |
 |---|---|
-| Darwin gagal pada {{tables/T1_gap \| fold=ho_darwin, scenario=S0 \| foreign_failure_rate_pct \| .1f}}% citra karena mask-nya memakai konvensi label yang berbeda | E1: satu head keluaran per konvensi label |
+| Darwin gagal pada {{tables/T1_gap \| fold=ho_darwin, scenario=S0 \| foreign_failure_rate_pct \| .1f}}% citra; prediksi hanya menutup {{tables/T1_gap \| fold=ho_darwin, scenario=S0 \| foreign_median_coverage \| .1%}} *mask* karena konvensi labelnya berbeda | E1: satu *head* keluaran per konvensi label |
 | CLAHE hanya menaikkan Dice sumber asing paling banyak {{tables/T2_scenarios \| fold=ho_darwin, scenario=S2 \| mean_diff_dice \| +.3f}}, dan HE justru merugikan Montgomery | E2: augmentasi kuat sebagai pengganti pra-pemrosesan tetap |
 | S0 adalah pembanding yang paling bersih | E0 = S0, dipakai ulang tanpa pelatihan ulang |
 | Alarm entropi lemah pada S0 (AUROC {{exp2/main/tables/T5_alarm \| fold=ho_shenzhen, scenario=E0, alarm=A2 \| auroc \| .2f}} di Shenzhen) | Alarm diuji ulang pada model yang lebih baik |
 
+E0 adalah model S0 dari Percobaan 1. E1 memakai U-Net yang sama dengan dua *head* keluaran, yaitu paru terlihat dan paru anatomis. Setiap citra latih hanya melatih *head* yang sesuai dengan konvensi sumbernya. *Head* untuk sumber asing dipilih dari metadata konvensi label, bukan dari citranya; bila konvensi itu belum pernah dilatih, seperti pada lipatan Darwin, dipakai *head* paru terlihat. E2 adalah E1 ditambah augmentasi kuat: rotasi sampai {{cfg:exp2.strong_aug.rotation_deg}} derajat, skala {{cfg:exp2.strong_aug.scale.0 | .2f}} sampai {{cfg:exp2.strong_aug.scale.1 | .2f}}, gamma {{cfg:exp2.strong_aug.gamma.0 | .1f}} sampai {{cfg:exp2.strong_aug.gamma.1 | .1f}}, kontras {{cfg:exp2.strong_aug.contrast.0 | .2f}} sampai {{cfg:exp2.strong_aug.contrast.1 | .2f}}, serta *blur* dan *noise* masing-masing dengan peluang {{cfg:exp2.strong_aug.blur_p | .2f}}. Jadwal latih, *seed*, dan *early stopping* sama dengan Percobaan 1 dengan citra S0.
+
+Untuk konvensi label yang belum pernah dilihat, E2 diadaptasi secara *few-shot* dengan k ∈ {5, 10, 20, 50} citra berlabel dari split latih sumber baru, selama {{cfg:exp2.fewshot.iters}} iterasi dengan *learning rate* {{cfg:exp2.fewshot.lr}} tanpa *early stopping*. Data latih lama ikut diputar ulang agar model tidak lupa, dan evaluasi dilakukan pada split validasi dan uji sumber baru yang tidak pernah dipakai adaptasi.
+
 ## Analisis Statistik
 
-[TULIS: Wilcoxon berpasangan, IK bootstrap 10.000 ulang, koreksi Holm (Percobaan 1: 9 uji; Percobaan 2: 6 uji), bermakna bila p Holm < 0,05 dan |selisih| ≥ 0,01.]
+Perbandingan tiap perlakuan terhadap pembandingnya pada sumber asing memakai uji Wilcoxon berpasangan per citra, ditambah selisih rata-rata Dice dengan interval kepercayaan (IK) 95% hasil *bootstrap* {{cfg:stats.bootstrap}} pengambilan ulang. Nilai p dikoreksi dengan metode Holm atas 9 uji pada Percobaan 1 (S1 sampai S3 terhadap S0 di tiga sumber) dan 6 uji pada Percobaan 2 (E1 dan E2 terhadap E0 di tiga sumber). Selisih dianggap bermakna bila p Holm di bawah {{cfg:stats.alpha | .2f}} dan besarnya minimal {{cfg:stats.min_effect_dice | .2f}} Dice.
 
 ## Alarm Kesiapan Tanpa Label
 
-[TULIS: A1 jarak histogram, A2 entropi rata-rata 3 seed, tau = persentil 95 skor validasi; aturan siap: gagal ≤ 5% dan penurunan median Dice ≤ 0,02; alarm menyatakan siap bila laju alarm ≤ 10%] [@gonzalez2022].
+Setiap citra diberi dua skor tanpa *mask*. Alarm A1 adalah jarak Wasserstein antara histogram citra dan histogram gabungan citra latih. Alarm A2 adalah rata-rata entropi peta probabilitas model, dirata-ratakan atas tiga *seed*. Ambang alarm adalah persentil ke-{{cfg:readiness.alarm_percentile}} skor pada citra validasi sumber latih. Dengan *mask*, sebuah sumber dinyatakan siap bila tingkat gagalnya paling tinggi {{cfg:readiness.max_failure_rate | .0%}} dan median Dice turun paling banyak {{cfg:readiness.max_median_dice_drop | .2f}} dari uji dalam sumber. Tanpa *mask*, alarm menyatakan siap bila paling banyak {{cfg:readiness.max_alarm_rate | .0%}} citra beralarm. Alarm dinilai dengan AUROC per citra terhadap kegagalan, kecocokan keputusan kesiapan, dan {{cfg:stats.sample_repeats}} sampel acak berisi {{cfg:stats.sample_size_check}} citra untuk melihat apakah sedikit citra tanpa *mask* sudah cukup. Pendekatan ini mengikuti gagasan deteksi kegagalan diam-diam tanpa label [@gonzalez2022].
 
 # Hasil dan Pembahasan
 
 ## Benchmark: Pra-pemrosesan Tidak Menutup Celah
 
+Pada S0, celah generalisasi besar di dua dari tiga sumber asing. Median Dice turun {{tables/T1_gap | fold=ho_darwin, scenario=S0 | generalization_gap | .3f}} di Darwin dan {{tables/T1_gap | fold=ho_shenzhen, scenario=S0 | generalization_gap | .3f}} di Shenzhen, dengan tingkat gagal {{tables/T1_gap | fold=ho_darwin, scenario=S0 | foreign_failure_rate_pct | .1f}}% dan {{tables/T1_gap | fold=ho_shenzhen, scenario=S0 | foreign_failure_rate_pct | .1f}}%. Montgomery hanya turun {{tables/T1_gap | fold=ho_montgomery, scenario=S0 | generalization_gap | .3f}}.
+
 [[table: exp1_scenarios | Percobaan 1: perubahan Dice sumber asing tiap skenario pra-pemrosesan terhadap S0 (Holm atas 9 uji)]]
 
-[TULIS: celah besar pada S0; CLAHE S2 hanya bermakna di Darwin ({{tables/T2_scenarios | fold=ho_darwin, scenario=S2 | mean_diff_dice | +.3f}}), HE merugikan Montgomery ({{tables/T2_scenarios | fold=ho_montgomery, scenario=S1 | mean_diff_dice | +.3f}}).]
+Peningkatan kontras tidak menutup celah ini (Tabel 3). CLAHE bawaan bermakna hanya di Darwin ({{tables/T2_scenarios | fold=ho_darwin, scenario=S2 | mean_diff_dice | +.3f}}), CLAHE hasil tuning juga hanya di Darwin ({{tables/T2_scenarios | fold=ho_darwin, scenario=S3 | mean_diff_dice | +.3f}}), dan *histogram equalization* justru menurunkan Dice Montgomery ({{tables/T2_scenarios | fold=ho_montgomery, scenario=S1 | mean_diff_dice | +.3f}}). Tingkat gagal Darwin tetap di atas 95% pada semua skenario. Tuning CLAHE juga hampir tidak membedakan kombinasi: Dice validasi kedua belas kombinasi nyaris sama pada tiap lipatan (Gambar 1), sehingga pemilihan parameter tidak bisa menjadi sumber perbaikan besar.
 
-[[figure: results/figures/F4_clahe_grid.png | [TULIS: keterangan] | 14]]
+[[figure: results/figures/F4_clahe_grid.png | Dice validasi dua belas kombinasi clip limit dan ukuran grid CLAHE per lipatan (* = kombinasi terpilih)]]
+
+Penyebab utama kegagalan bukan kontras, melainkan konvensi label. Pada lipatan Darwin, prediksi S0 hanya menutupi {{tables/T1_gap | fold=ho_darwin, scenario=S0 | foreign_median_coverage | .1%}} *mask* asli (median), karena model menggambar paru terlihat sedangkan *mask* Darwin menandai paru anatomis. Sebaliknya pada lipatan Shenzhen, model yang ikut belajar dari Darwin menggambar paru terlalu luas: prediksi menutupi {{tables/T1_gap | fold=ho_shenzhen, scenario=S0 | foreign_median_coverage | .1%}} *mask* asli, tetapi median luasnya {{tables/T1_gap | fold=ho_shenzhen, scenario=S0 | foreign_median_area_error_pct | .0f}}% lebih besar. Temuan inilah yang mendasari desain Percobaan 2 (Tabel 2).
 
 ## Celah Generalisasi Model yang Dikembangkan
 
 [[table: gap | Celah generalisasi per lengan dan sumber asing]]
 
-[TULIS: dengan E2, tingkat gagal Shenzhen turun dari {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E0 | foreign_failure_rate_pct | .1f}}% menjadi {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E2 | foreign_failure_rate_pct | .1f}}%; Darwin tetap karena konvensi label.]
+Dengan E2, celah di Montgomery dan Shenzhen praktis hilang (Tabel 4, Gambar 2). Celah Shenzhen turun dari {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E0 | generalization_gap | .3f}} menjadi {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E2 | generalization_gap | .3f}}, dan tingkat gagalnya dari {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E0 | foreign_failure_rate_pct | .1f}}% menjadi {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E2 | foreign_failure_rate_pct | .1f}}%. Median HD95 Shenzhen juga turun dari {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E0 | foreign_median_hd95 | .1f}} menjadi {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E2 | foreign_median_hd95 | .1f}} piksel. Celah di Darwin tetap sekitar {{exp2/main/tables/T1_gap | fold=ho_darwin, scenario=E2 | generalization_gap | .2f}}, karena konvensi paru anatomis tidak pernah dilatih pada lipatan itu.
 
 [[figure: results/exp2/main/figures/F2_gap.png | Median Dice dalam sumber dan sumber asing per lengan]]
 
@@ -105,7 +159,9 @@ Table: Temuan Percobaan 1 dan keputusan desain Percobaan 2 yang didasarinya
 
 [[table: arms | Percobaan 2: perubahan Dice sumber asing terhadap E0 (Holm atas 6 uji)]]
 
-[TULIS: E1 menyumbang sebagian besar perbaikan; E2 dibanding E0 di Shenzhen {{exp2/main/tables/T2_arms | fold=ho_shenzhen, arm=E2 | mean_diff_dice | +.3f}}.]
+E2 lebih baik secara bermakna daripada E0 di ketiga sumber asing (Tabel 5, Gambar 3), dengan selisih terbesar di Shenzhen ({{exp2/main/tables/T2_arms | fold=ho_shenzhen, arm=E2 | mean_diff_dice | +.3f}}) dan Montgomery ({{exp2/main/tables/T2_arms | fold=ho_montgomery, arm=E2 | mean_diff_dice | +.3f}}). Di Darwin selisihnya ({{exp2/main/tables/T2_arms | fold=ho_darwin, arm=E2 | mean_diff_dice | +.3f}}) hanya sedikit di atas batas kebermaknaan dan tidak mengubah tingkat gagal. Sebagian besar perbaikan berasal dari *head* per konvensi: E1 saja sudah menaikkan Dice Shenzhen {{exp2/main/tables/T2_arms | fold=ho_shenzhen, arm=E1 | mean_diff_dice | +.3f}}, dan augmentasi kuat menambah sisanya. Penurunan tingkat gagal Shenzhen dari E0 ke E2 sebesar {{exp2/main/tables/T3_clinical | fold=ho_shenzhen, arm=E2 | failure_diff_vs_e0_pct | .1f}} poin persentase (IK 95% {{exp2/main/tables/T3_clinical | fold=ho_shenzhen, arm=E2 | failure_diff_ci_low_pct | .1f}} sampai {{exp2/main/tables/T3_clinical | fold=ho_shenzhen, arm=E2 | failure_diff_ci_high_pct | .1f}}), sedangkan penurunan di Montgomery ({{exp2/main/tables/T3_clinical | fold=ho_montgomery, arm=E2 | failure_diff_vs_e0_pct | .1f}} poin) belum pasti karena IK-nya melewati nol.
+
+Hasil ini menegaskan temuan Percobaan 1. Masalah terbesar lintas sumber adalah perbedaan definisi label, yang tidak dapat diperbaiki oleh pra-pemrosesan apa pun. Memisahkan konvensi label di tingkat keluaran model jauh lebih efektif daripada mengubah tampilan citra.
 
 [[figure: results/exp2/main/figures/F1_dice_box.png | Sebaran Dice sumber asing per lengan]]
 
@@ -113,31 +169,31 @@ Table: Temuan Percobaan 1 dan keputusan desain Percobaan 2 yang didasarinya
 
 [[table: readiness | Keputusan kesiapan dari alarm dibandingkan dengan label kesiapan sebenarnya]]
 
-[TULIS: AUROC A2 di Shenzhen naik dari {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E0, alarm=A2 | auroc | .2f}} menjadi {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E2, alarm=A2 | auroc | .2f}}; A1 sekitar 0,5.]
+Alarm A2 makin berguna saat modelnya lebih baik. AUROC A2 di Shenzhen naik dari {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E0, alarm=A2 | auroc | .2f}} pada E0 menjadi {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E2, alarm=A2 | auroc | .2f}} pada E2, dan di Darwin dari {{exp2/main/tables/T5_alarm | fold=ho_darwin, scenario=E0, alarm=A2 | auroc | .2f}} menjadi {{exp2/main/tables/T5_alarm | fold=ho_darwin, scenario=E2, alarm=A2 | auroc | .2f}} (Gambar 4). Pada E1, keputusan kesiapan A2 benar di semua sumber asing (Tabel 6). Pada E1 Shenzhen, misalnya, alarm menyala pada {{exp2/main/tables/T6_readiness | alarm=A2, fold=ho_shenzhen, scenario=E1, group=foreign | alarm_rate_pct | .1f}}% citra dengan tingkat gagal {{exp2/main/tables/T6_readiness | alarm=A2, fold=ho_shenzhen, scenario=E1, group=foreign | failure_rate_pct | .1f}}%. Kesalahan A2 pada E2 Shenzhen terjadi di dekat batas: tingkat gagal {{exp2/main/tables/T6_readiness | alarm=A2, fold=ho_shenzhen, scenario=E2, group=foreign | failure_rate_pct | .1f}}% sedikit di atas batas {{cfg:readiness.max_failure_rate | .0%}}, sedangkan alarm hanya {{exp2/main/tables/T6_readiness | alarm=A2, fold=ho_shenzhen, scenario=E2, group=foreign | alarm_rate_pct | .1f}}%. Keputusan dari {{cfg:stats.sample_size_check}} citra acak sama dengan keputusan dari seluruh citra pada {{exp2/main/tables/T7_sample50 | fold=ho_shenzhen, scenario=E2, alarm=A2 | decision_agreement_pct | .0f}}% sampel di kasus tersebut, sehingga sedikit citra tanpa *mask* sudah cukup.
 
-[[figure: results/exp2/main/figures/F3_alarm_e2.png | Skor alarm terhadap Dice pada E2, sumber asing (merah = gagal)]]
+Alarm A1 tidak berguna: AUROC-nya sekitar 0,5 di semua lengan, misalnya {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E2, alarm=A1 | auroc | .2f}} pada E2 Shenzhen. A1 hanya mengukur perbedaan gaya citra, bukan kemampuan model, sehingga di Montgomery alarm ini menyala pada {{exp2/main/tables/T6_readiness | alarm=A1, fold=ho_montgomery, scenario=E2, group=foreign | alarm_rate_pct | .1f}}% citra meskipun E2 sudah siap. Sebagai pembanding eksploratif, alarm A3 yang menggabungkan sembilan faktor penjelas memberi AUROC {{exp2/main/tables/T5_alarm | fold=ho_darwin, scenario=E2, alarm=A3 | auroc | .2f}} di Darwin, tetapi menyala pada {{exp2/main/tables/T5_alarm | fold=ho_montgomery, scenario=E2, alarm=A3 | alarm_rate_pct | .1f}}% citra Montgomery yang sebenarnya siap, sehingga belum layak dipakai berdiri sendiri.
+
+[[figure: results/exp2/main/figures/F3_alarm_e2.png | Skor alarm terhadap Dice pada E2 di sumber asing (merah = gagal)]]
 
 ## Adaptasi Few-shot untuk Konvensi Label Baru
 
-[TULIS: tingkat gagal Darwin turun menjadi {{exp2/main/tables/T8_fewshot | fold=ho_darwin, k=10, model=E2+k | fail_pct_seed_mean | .1f}}% dengan 10 citra adaptasi dan {{exp2/main/tables/T8_fewshot | fold=ho_darwin, k=50, model=E2+k | fail_pct_seed_mean | .1f}}% dengan 50 citra.]
+Karena *head* per konvensi tidak menolong konvensi yang belum pernah dilihat, Darwin diadaptasi dengan sedikit citra berlabel. Tingkat gagal Darwin turun dari {{exp2/main/tables/T8_fewshot | fold=ho_darwin, k=0, model=E2 | fail_pct_seed_mean | .1f}}% tanpa adaptasi menjadi {{exp2/main/tables/T8_fewshot | fold=ho_darwin, k=10, model=E2+k | fail_pct_seed_mean | .1f}}% dengan 10 citra dan {{exp2/main/tables/T8_fewshot | fold=ho_darwin, k=50, model=E2+k | fail_pct_seed_mean | .1f}}% dengan 50 citra (rata-rata tiga *seed*, Gambar 5). Montgomery sudah tidak gagal sejak k = 5, sedangkan Shenzhen tidak berubah (sekitar {{exp2/main/tables/T8_fewshot | fold=ho_shenzhen, k=50, model=E2+k | fail_pct_seed_mean | .0f}}%) karena konvensinya sudah dilatih. Jadi untuk sumber dengan konvensi label baru, menyiapkan beberapa puluh *mask* jauh lebih efektif daripada mengubah pra-pemrosesan.
 
 [[figure: results/exp2/main/figures/F4_fewshot.png | Adaptasi few-shot E2 (garis: rata-rata 3 seed, pita: rentang seed)]]
 
 ## Kasus Gagal, Uji Sensitivitas, dan Keterbatasan
 
-[TULIS: kasus terburuk Darwin (F5): rontgen anak dengan pneumonia, model hanya menandai sebagian paru.]
-
-Pada E2, tiga kasus terburuk Shenzhen adalah tiga rontgen anak posisi AP dengan nomor berurutan. Polanya berbeda dari kegagalan biasa: prediksi untuk CHNCXR_0074_0 menutupi {{exp2/main/tables/T11_flagged_cases | id=shenzhen/CHNCXR_0074_0, scenario=E2 | coverage | .1%}} mask asli, tetapi luasnya {{exp2/main/tables/T11_flagged_cases | id=shenzhen/CHNCXR_0074_0, scenario=E2 | area_error_pct | .0f}}% lebih besar. Pola cakupan hampir penuh dengan luas berlebih ini muncul pada ketiga citra di E0, E1, dan E2, padahal model-model itu dilatih terpisah. Secara visual, mask asli berhenti jauh di atas diafragma. Karena itu kami menduga mask ketiga citra ini terlalu sempit, bukan model yang gagal. Ketiga citra tetap dipakai dan ditandai. Tanpa keempat citra yang ditandai, tingkat gagal E2 di Shenzhen berubah dari {{exp2/main/tables/T10_sensitivity_flagged | fold=ho_shenzhen, scenario=E2 | failure_rate_pct_all | .1f}}% menjadi {{exp2/main/tables/T10_sensitivity_flagged | fold=ho_shenzhen, scenario=E2 | failure_rate_pct_without_flagged | .1f}}%, dan tidak ada label kesiapan yang berubah pada lengan mana pun (Tabel 6). Temuan ini juga menunjukkan bahwa anotasi tidak seragam, bukan hanya antar sumber tetapi juga di dalam satu sumber.
+Kasus terburuk Darwin adalah rontgen anak dengan pneumonia, ketika model hanya menandai sebagian paru (Gambar 6). Pada E2, tiga kasus terburuk Shenzhen adalah tiga rontgen anak posisi AP dengan nomor berurutan. Polanya berbeda dari kegagalan biasa: prediksi untuk CHNCXR_0074_0 menutupi {{exp2/main/tables/T11_flagged_cases | id=shenzhen/CHNCXR_0074_0, scenario=E2 | coverage | .1%}} *mask* asli, tetapi luasnya {{exp2/main/tables/T11_flagged_cases | id=shenzhen/CHNCXR_0074_0, scenario=E2 | area_error_pct | .0f}}% lebih besar. Pola cakupan hampir penuh dengan luas berlebih ini muncul pada ketiga citra di E0, E1, dan E2, padahal model-model itu dilatih terpisah. Secara visual, *mask* asli berhenti jauh di atas diafragma. Karena itu kami menduga *mask* ketiga citra ini terlalu sempit, bukan model yang gagal. Ketiga citra tetap dipakai dan ditandai. Tanpa keempat citra yang ditandai, tingkat gagal E2 di Shenzhen berubah dari {{exp2/main/tables/T10_sensitivity_flagged | fold=ho_shenzhen, scenario=E2 | failure_rate_pct_all | .1f}}% menjadi {{exp2/main/tables/T10_sensitivity_flagged | fold=ho_shenzhen, scenario=E2 | failure_rate_pct_without_flagged | .1f}}%, dan tidak ada label kesiapan yang berubah pada lengan mana pun (Tabel 7). Temuan ini juga menunjukkan bahwa anotasi tidak seragam, bukan hanya antar sumber tetapi juga di dalam satu sumber.
 
 [[table: sensitivity | Uji sensitivitas: tingkat gagal sumber asing dengan dan tanpa citra yang ditandai]]
 
 [[figure: results/exp2/main/figures/F5_worst_e2.png | Tiga kasus terburuk E2 per sumber asing (hijau = mask asli, merah = prediksi) | 13]]
 
-Keterbatasan utama penelitian ini adalah sifat post-hoc Percobaan 2: E1 dan E2 dirancang setelah melihat hasil Percobaan 1 pada sumber asing, sehingga perbaikannya perlu dikonfirmasi pada sumber data keempat yang belum pernah dipakai. [TULIS: keterbatasan lain, mis. hanya 3 sumber, satu arsitektur, resolusi.]
+Penelitian ini memiliki beberapa keterbatasan. Pertama, Percobaan 2 bersifat post-hoc: E1 dan E2 dirancang setelah melihat hasil Percobaan 1 pada sumber asing, sehingga perbaikannya perlu dikonfirmasi pada sumber data keempat yang belum pernah dipakai. Kedua, hanya ada tiga sumber, sehingga hubungan antara jarak sumber dan celah generalisasi tidak dapat diuji secara statistik. Ketiga, konvensi label ditentukan dari pemeriksaan visual, dan *head* untuk sumber baru dipilih dari metadata yang di dunia nyata belum tentu tersedia. Keempat, hanya satu arsitektur dengan resolusi {{cfg:data.image_size}}×{{cfg:data.image_size}} yang diuji, dan metadata pasien tidak tersedia sehingga pembagian dalam sumber tidak dapat dipisahkan per pasien. Risiko terakhir ini tidak menyentuh uji sumber asing yang menjadi dasar kesimpulan utama.
 
 # Kesimpulan
 
-[TULIS: jawab RM1–RM3 dan prospek penelitian lanjutan.]
+Segmentasi paru yang bagus di sumber latih belum tentu siap di sumber baru. Pada benchmark lintas sumber, U-Net satu *head* gagal pada hampir semua citra Darwin dan separuh citra Shenzhen, dan peningkatan kontras, termasuk CLAHE yang dituning, tidak menutup celah tersebut. Penyebab utamanya adalah perbedaan konvensi label antar sumber. Model dengan satu *head* per konvensi dan augmentasi kuat menghilangkan celah di sumber yang konvensinya sudah dikenal, sedangkan untuk konvensi baru diperlukan sedikit citra berlabel untuk adaptasi. Alarm berbasis entropi prediksi dapat membantu memutuskan kesiapan tanpa *mask*, dan kegunaannya meningkat seiring membaiknya model, sedangkan jarak histogram citra tidak dapat dipakai sebagai alarm. Penelitian lanjutan perlu mengonfirmasi temuan ini pada sumber data keempat, menyeragamkan atau mendokumentasikan konvensi label sejak awal, dan mengkalibrasi ambang alarm pada lebih banyak sumber.
 
 # Ucapan Terima Kasih {-}
 
@@ -145,9 +201,9 @@ Keterbatasan utama penelitian ini adalah sifat post-hoc Percobaan 2: E1 dan E2 d
 
 # Deklarasi {-}
 
-**Kontribusi penulis.** DPP: kontrak kode dan penyiapan data, penulisan proposal dan naskah, integrasi, serta review. MMU: implementasi dan pelatihan U-Net, tuning CLAHE, 36 pelatihan Percobaan 1, serta rancangan dan pelatihan Percobaan 2 (dua head, augmentasi kuat, few-shot, alarm A3). NRZ: kontrol kualitas data, protokol evaluasi, alarm A1/A2, analisis statistik, tabel, gambar, dan analisis Percobaan 2.
+**Kontribusi penulis.** DPP: kontrak kode dan penyiapan data, penulisan proposal dan naskah, integrasi, serta review. MMU: implementasi dan pelatihan U-Net, tuning CLAHE, 36 pelatihan Percobaan 1, serta rancangan dan pelatihan Percobaan 2 (dua *head*, augmentasi kuat, *few-shot*, alarm A3). NRZ: kontrol kualitas data, protokol evaluasi, alarm A1/A2, analisis statistik, tabel, gambar, dan analisis Percobaan 2.
 
-**Pendanaan.** [TULIS: atau "Penelitian ini tidak menerima pendanaan khusus."]
+**Pendanaan.** Penelitian ini tidak menerima pendanaan khusus.
 
 **Konflik kepentingan.** Para penulis menyatakan tidak ada konflik kepentingan.
 
@@ -155,7 +211,7 @@ Keterbatasan utama penelitian ini adalah sifat post-hoc Percobaan 2: E1 dan E2 d
 
 # Ketersediaan Data dan Perangkat Lunak {-}
 
-[TULIS: tautan dataset Danilov dkk. (doi: 10.17632/8gf9vpkhgy.2) dan repositori kode.]
+Data tersedia secara terbuka di Mendeley Data (doi: 10.17632/8gf9vpkhgy.2, lisensi CC BY 4.0). Kode, konfigurasi, dan seluruh tabel hasil tersedia di [TULIS: tautan repositori GitHub].
 
 # Daftar Pustaka {-}
 
