@@ -44,7 +44,7 @@ RESULTS = ROOT / "results"
 TEMPLATE = HERE / "template" / "template.docx"
 
 # Tata letak diukur dari paper/artikel/TEMPLATE BIOMEDIK.pdf (template IJAIN, 1 Des 2026).
-# Header dan footer jurnal sengaja dikosongkan (keputusan Nabil, 1 Des 2026).
+# Header dan footer mengikuti template (keputusan 8 Des 2026; sebelumnya dikosongkan). Garis pembatas hitam, bukan gradasi biru.
 LAYOUT = {
     "font": "Times New Roman",
     "page_cm": (21.0, 29.7),
@@ -52,12 +52,16 @@ LAYOUT = {
     "text_width_cm": 15.6,
     "title_pt": 17, "author_pt": 11, "affil_pt": 9, "corr_pt": 7,
     "info_pt": 7, "abstract_pt": 10, "license_pt": 8.5,
-    "info_col_cm": 4.6, "abstract_col_cm": 11.0,                             # kolom INFO ARTIKEL | ABSTRAK
+    "info_col_cm": 4.1, "gap_col_cm": 0.5, "abstract_col_cm": 11.0,           # kolom INFO ARTIKEL | celah | ABSTRAK (diukur dari template)
+    "rule_rgb": "000000", "rule_eighths": 8, "box_fill": "F2F2F2", "box_bottom_eighths": 8,
     "body_pt": 11, "first_indent_cm": 0.5, "para_after_pt": 6,
     "h1_pt": 12, "h2_pt": 11,
     "bullet_left_cm": 1.13, "bullet_hang_cm": 0.63,
     "caption_pt": 10, "table_pt": 9,
     "ref_pt": 10, "ref_hang_cm": 0.64,
+    "hf_pt": 9, "hf_distance_cm": 1.27,
+    "journal": "International Journal of Advances in Intelligent Informatics", "issn": "ISSN 2442-6571",
+    "volume": "Vol. xx, No. xx, December 2026, pp. xx-xx", "site": "http://ijain.org", "mail": "ijain@uad.ac.id",
 }
 LABELS = {
     "id": {"table": "Tabel", "figure": "Gambar", "info": "INFO ARTIKEL", "history": "Riwayat artikel",
@@ -316,19 +320,48 @@ def resolve_text(doc: Doc, text: str) -> str:
 # ---------- penulisan docx ----------
 
 def _cell_borders(cell, **edges) -> None:
-    """edges: top/bottom/left/right = ukuran garis dalam 1/8 pt, 0 = tanpa garis."""
+    """edges: top/bottom/left/right = ukuran garis dalam 1/8 pt (0 = tanpa garis), atau (ukuran, "RRGGBB")."""
     tcPr = cell._tc.get_or_add_tcPr()
     borders = tcPr.first_child_found_in("w:tcBorders")
     if borders is None:
         borders = OxmlElement("w:tcBorders")
         tcPr.append(borders)
     for edge, sz in edges.items():
+        for old in borders.findall(qn(f"w:{edge}")):  # ganti, jangan dobel
+            borders.remove(old)
+        sz, color = sz if isinstance(sz, tuple) else (sz, "000000")
         el = OxmlElement(f"w:{edge}")
         el.set(qn("w:val"), "single" if sz else "nil")
         if sz:
             el.set(qn("w:sz"), str(sz))
-            el.set(qn("w:color"), "000000")
+            el.set(qn("w:color"), color)
         borders.append(el)
+    order = {"top": 0, "left": 1, "bottom": 2, "right": 3}  # urutan skema OOXML
+    kids = sorted(list(borders), key=lambda e: order[e.tag.split("}")[1]])
+    for k in kids:
+        borders.remove(k)
+    for k in kids:
+        borders.append(k)
+
+
+def _cell_shade(cell, fill: str) -> None:
+    tcPr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill)
+    tcPr.append(shd)
+
+
+def _cell_margins(cell, left_cm: float = 0.0, right_cm: float = 0.0) -> None:
+    tcPr = cell._tc.get_or_add_tcPr()
+    mar = OxmlElement("w:tcMar")
+    for edge, cm in (("left", left_cm), ("right", right_cm)):
+        el = OxmlElement(f"w:{edge}")
+        el.set(qn("w:w"), str(int(cm * 567)))
+        el.set(qn("w:type"), "dxa")
+        mar.append(el)
+    tcPr.append(mar)
 
 
 class Writer:
@@ -348,12 +381,89 @@ class Writer:
         sec.page_width, sec.page_height = Cm(L["page_cm"][0]), Cm(L["page_cm"][1])
         for side, v in L["margin_cm"].items():
             setattr(sec, f"{side}_margin", Cm(v))
-        sec.header_distance = sec.footer_distance = Cm(1.25)   # header/footer kosong
+        sec.header_distance = sec.footer_distance = Cm(L["hf_distance_cm"])
         normal = self.d.styles["Normal"]
         normal.font.name, normal.font.size = L["font"], Pt(L["body_pt"])
         normal.element.rPr.rFonts.set(qn("w:eastAsia"), L["font"])
         pf = normal.paragraph_format
         pf.space_before, pf.space_after, pf.line_spacing = Pt(0), Pt(0), 1.0
+
+    def header_footer(self, meta: dict):
+        """Header dan footer seperti template IJAIN: halaman 1 berbeda dari halaman lain; garis pembatas hitam."""
+        from docx.enum.text import WD_TAB_ALIGNMENT
+        L = LAYOUT
+        sec = self.d.sections[0]
+        sec.different_first_page_header_footer = True
+        mid, right = Cm(L["text_width_cm"] / 2), Cm(L["text_width_cm"])
+        normal = self.d.styles["Normal"]
+
+        def line(container, first=False):
+            p = container.paragraphs[0] if first and not container.paragraphs[0].text and len(container.paragraphs) == 1 else container.add_paragraph()
+            p.style = normal
+            p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(0)
+            return p
+
+        def add(p, text, italic=False, bold=False):
+            r = p.add_run(text)
+            r.font.size, r.font.italic, r.font.bold = Pt(L["hf_pt"]), italic, bold
+            return r
+
+        def page_no(p):
+            r = add(p, "", bold=True)
+            for kind, txt in (("begin", None), (None, " PAGE "), ("end", None)):
+                if kind:
+                    el = OxmlElement("w:fldChar")
+                    el.set(qn("w:fldCharType"), kind)
+                else:
+                    el = OxmlElement("w:instrText")
+                    el.set(qn("xml:space"), "preserve")
+                    el.text = txt
+                r._r.append(el)
+
+        def border(p, edge):
+            pPr = p._p.get_or_add_pPr()
+            bdr = OxmlElement("w:pBdr")
+            el = OxmlElement(f"w:{edge}")
+            for k, v in (("val", "single"), ("sz", "8"), ("space", "3"), ("color", "000000")):
+                el.set(qn(f"w:{k}"), v)
+            bdr.append(el)
+            pPr.insert_element_before(bdr, "w:shd", "w:tabs", "w:suppressAutoHyphens", "w:kinsoku", "w:wordWrap",
+                                      "w:overflowPunct", "w:topLinePunct", "w:autoSpaceDE", "w:autoSpaceDN", "w:bidi",
+                                      "w:adjustRightInd", "w:snapToGrid", "w:spacing", "w:ind", "w:contextualSpacing",
+                                      "w:mirrorIndents", "w:suppressOverlap", "w:jc", "w:textDirection",
+                                      "w:textAlignment", "w:textboxTightWrap", "w:outlineLvl", "w:divId", "w:cnfStyle",
+                                      "w:rPr", "w:sectPr", "w:pPrChange")
+
+        # halaman 1: nama jurnal + ISSN, lalu volume + nomor halaman
+        h = sec.first_page_header
+        p1 = line(h, True)
+        p1.paragraph_format.tab_stops.add_tab_stop(right, WD_TAB_ALIGNMENT.RIGHT)
+        add(p1, L["journal"]); add(p1, "	" + L["issn"])
+        p2 = line(h)
+        p2.paragraph_format.tab_stops.add_tab_stop(right, WD_TAB_ALIGNMENT.RIGHT)
+        add(p2, L["volume"]); add(p2, "	"); page_no(p2)
+        border(p2, "bottom")
+        f = sec.first_page_footer
+        pf_ = line(f, True)
+        pf_.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        add(pf_, f"{L['site']}      {L['mail']}")
+        # halaman berikutnya: nomor halaman kiri, nama jurnal tengah, ISSN kanan, volume miring di bawahnya
+        h = sec.header
+        q1 = line(h, True)
+        q1.paragraph_format.tab_stops.add_tab_stop(mid, WD_TAB_ALIGNMENT.CENTER)
+        q1.paragraph_format.tab_stops.add_tab_stop(right, WD_TAB_ALIGNMENT.RIGHT)
+        page_no(q1); add(q1, "	" + L["journal"] + "	" + L["issn"])
+        q2 = line(h)
+        q2.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        add(q2, L["volume"], italic=True)
+        border(q2, "bottom")
+        f = sec.footer
+        qf = line(f, True)
+        qf.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        short = meta.get("judul_singkat") or meta["title"]
+        first = meta["authors"][0]["name"].split()[-1]
+        add(qf, f"{first} et.al ({short})", italic=True)
+        border(qf, "top")
 
     def style(self, key: str):
         if not self.use_template:
@@ -480,35 +590,56 @@ class Writer:
             self.runs(q, f" {a.get('email', '[TULIS: email]')}" + ("*" if a.get("corresponding") else ""), L["affil_pt"])
         self.para(lab["corr"], size=L["corr_pt"], align=left, after=10)
 
-        t = self.d.add_table(rows=2, cols=2)
+        # Kotak INFO ARTIKEL | ABSTRAK mengikuti template: garis biru muda 2 pt di atas dan di bawah judul kolom,
+        # kolom abstrak berlatar abu-abu F2F2F2 dengan garis hitam 1 pt di bawah, celah 0,5 cm di antara kolom.
+        t = self.d.add_table(rows=2, cols=3)
         t.autofit = False
+        widths = (L["info_col_cm"], L["gap_col_cm"], L["abstract_col_cm"])
+        for col, w_ in zip(t.columns, widths):  # tblGrid juga diisi, supaya Word dan LibreOffice memakai lebar yang sama
+            col.width = Cm(w_)
+        tblPr = t._tbl.tblPr
+        lay = OxmlElement("w:tblLayout")
+        lay.set(qn("w:type"), "fixed")
+        tblPr.insert_element_before(lay, "w:tblCellMar", "w:tblLook", "w:tblCaption", "w:tblDescription", "w:tblPrChange")
         for row in t.rows:
-            row.cells[0].width, row.cells[1].width = Cm(L["info_col_cm"]), Cm(L["abstract_col_cm"])
-        info, absc = t.cell(0, 0), t.cell(0, 1)
-        self.runs(info.paragraphs[0], lab["info"], L["abstract_pt"] - 1)
-        self.runs(absc.paragraphs[0], abstracts[0][0], L["abstract_pt"])
-        self.para(lab["history"], size=L["info_pt"], bold=True, align=left, before=6, container=info)
-        for d in lab["dates"]:
-            self.para(d, size=L["info_pt"], align=left, container=info)
-        kwc = t.cell(1, 0)
-        kwc.paragraphs[0].paragraph_format.space_before = Pt(6)
-        for n, (head, text, kws) in enumerate(abstracts):
-            if n:  # judul kotak abstrak kedua
-                self.para(head, size=L["abstract_pt"], align=left, before=8, after=2, container=absc)
-            for chunk in text.strip().split("\n\n"):
-                self.para(chunk.replace("\n", " "), size=L["abstract_pt"], before=2, container=absc)
-            target = kwc.paragraphs[0] if n == 0 else self.para("", align=left, before=6, container=kwc)
-            self.runs(target, ("Kata kunci" if n == 0 else "Keywords"), L["info_pt"], bold=True)
-            for k in kws:
-                self.para(k, size=L["info_pt"], align=left, container=kwc)
-        absc.merge(t.cell(1, 1))
-        self.para(lab["license"], size=L["license_pt"], align=WD_ALIGN_PARAGRAPH.RIGHT, before=8, container=absc)
-        for c in (info, kwc, absc):
+            for c, w_ in zip(row.cells, widths):
+                c.width = Cm(w_)
+        blue = (L["rule_eighths"], L["rule_rgb"])
+        (h_info, h_gap, h_abs), (b_info, b_gap, b_abs) = t.rows[0].cells, t.rows[1].cells
+        for c in t.rows[0].cells + t.rows[1].cells:
             _cell_borders(c, left=0, right=0, top=0, bottom=0)
-        for c in (info, absc):
-            _cell_borders(c, top=8)
-        for c in (kwc, absc):
-            _cell_borders(c, bottom=8)
+        _cell_borders(h_info, top=blue, bottom=blue)
+        _cell_borders(h_gap, top=blue)
+        _cell_borders(h_abs, top=blue, bottom=blue)
+        _cell_borders(b_info, bottom=blue)
+        _cell_borders(b_gap, bottom=blue)
+        _cell_borders(b_abs, bottom=(L["box_bottom_eighths"], "000000"))
+        _cell_shade(b_abs, L["box_fill"])
+        _cell_margins(b_abs, 0.3, 0.3)
+        self.runs(h_info.paragraphs[0], lab["info"], L["abstract_pt"] - 1)
+        h_info.paragraphs[0].paragraph_format.space_before = Pt(8)
+        h_info.paragraphs[0].paragraph_format.space_after = Pt(8)
+        self.runs(h_abs.paragraphs[0], abstracts[0][0], L["abstract_pt"])
+        h_abs.paragraphs[0].paragraph_format.space_before = Pt(8)
+        h_abs.paragraphs[0].paragraph_format.space_after = Pt(8)
+        _cell_margins(h_abs, 0.3, 0.3)
+        self.para(lab["history"], size=L["info_pt"], bold=True, align=left, before=8, container=b_info)
+        for d in lab["dates"]:
+            self.para(d, size=L["info_pt"], align=left, container=b_info)
+        for n, (head, text, kws) in enumerate(abstracts):
+            if n:  # judul kotak abstrak tambahan (bila ada)
+                self.para(head, size=L["abstract_pt"], align=left, before=8, after=2, container=b_abs)
+            for chunk in text.strip().split("\n\n"):
+                self.para(chunk.replace("\n", " "), size=L["abstract_pt"], before=6 if n == 0 else 2, container=b_abs)
+            self.para(lab["kw"] if n == 0 else LABELS["en"]["kw"], size=L["info_pt"], bold=True, align=left, before=10, container=b_info)
+            for k in kws:
+                self.para(k, size=L["info_pt"], align=left, container=b_info)
+        self.para(lab["license"], size=L["license_pt"], align=WD_ALIGN_PARAGRAPH.RIGHT, before=8, container=b_abs)
+        # paragraf kosong bawaan sel yang tidak terpakai dirapikan agar tidak menambah tinggi
+        for c in (b_info, b_abs):
+            first = c.paragraphs[0]
+            if not first.text.strip():
+                first._element.getparent().remove(first._element)
         self.para("", after=6)
 
     def references(self, doc: Doc):
@@ -533,6 +664,8 @@ def build(naskah: Path, refs_path: Path, out: Path | None, use_template: bool | 
     if m.get("abstract"):
         abstracts.append((LABELS["en"]["abstract"], resolve_text(doc, m["abstract"]), m.get("keywords", [])))
     w.front(m, abstracts)
+    if not use_template:
+        w.header_footer(m)
     for b in doc.blocks:
         kind = b[0]
         if kind in ("h1", "h2", "h5"):

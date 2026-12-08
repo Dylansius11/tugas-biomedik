@@ -26,3 +26,12 @@ progress/
 
 # hasil build artikel
 paper/artikel/out/
+
+# berkas sementara editor / OS / Word, dan arsip besar yang tidak perlu di GitHub
+~$*
+.~lock.*
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/
+*.zip
