@@ -13,6 +13,7 @@ Writes, for Percobaan 1 (results/tables, S0-S3) and Percobaan 2 (results/exp2/ma
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -65,11 +66,17 @@ def flagged_cases(avg: pd.DataFrame, flagged: set[str]) -> pd.DataFrame:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Uji sensitivitas citra yang ditandai QC.")
+    ap.add_argument("--out", default="results", help="Akar hasil analisis (membaca metrics/, menulis tables/); default results")
+    args = ap.parse_args()
+    res = Path(args.out)
+    if not res.is_absolute():
+        res = ROOT / res
     cfg = load_config()
     flagged = set(cfg.get("qc", {}).get("flagged", {}))
     fd = float(cfg["metrics"]["failure_dice"])
-    jobs = [(ROOT / "results" / "metrics", "*/*/seed*.csv", ROOT / "results" / "tables"),
-            (ROOT / "results" / "exp2" / "main" / "metrics", "*/*/seed*.csv", ROOT / "results" / "exp2" / "main" / "tables")]
+    jobs = [(res / "metrics", "*/*/seed*.csv", res / "tables"),
+            (res / "exp2" / "main" / "metrics", "*/*/seed*.csv", res / "exp2" / "main" / "tables")]
     for metric_dir, pattern, out_dir in jobs:
         avg = average_over_seeds(load_runs(metric_dir, pattern), failure_dice=fd)
         t = sensitivity(avg, flagged, cfg)
@@ -77,7 +84,7 @@ def main() -> None:
         t.to_csv(out, index=False)
         flagged_cases(avg, flagged).to_csv(out_dir / "T11_flagged_cases.csv", index=False)
         hit = t[t["n_flagged_foreign"] > 0]
-        print(f"{out.relative_to(ROOT)}: {len(t)} baris, {len(hit)} terkena citra ditandai, "
+        print(f"{out}: {len(t)} baris, {len(hit)} terkena citra ditandai, "
               f"label kesiapan berubah: {int(t['label_changed'].sum())}")
         for r in hit.itertuples():
             print(f"  {r.foreign_source:<10} {r.scenario}: gagal {r.failure_rate_pct_all:.2f}% -> "
