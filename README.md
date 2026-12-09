@@ -1,6 +1,6 @@
-# Kode: kesiapan segmentasi paru lintas sumber data
+# Kode: pengaruh CLAHE dan konvensi label terhadap generalisasi lintas sumber data
 
-Branch ini hanya berisi **kode** untuk artikel *Kesiapan segmentasi paru lintas sumber data* (Komputasi Biomedik, Informatika UNS). Hasil yang dikutip artikel ada di branch `final/hasil`. Dataset tidak disimpan di GitHub.
+Branch ini hanya berisi **kode** untuk artikel *Pengaruh CLAHE dan Konvensi Label terhadap Generalisasi Lintas Sumber Data pada Segmentasi Paru Rontgen Thorax* (Komputasi Biomedik, Informatika UNS). Hasil yang dikutip artikel ada di branch `final/hasil`. Dataset tidak disimpan di GitHub.
 
 Studi ini melatih U-Net pada dua sumber rontgen thorax dan mengujinya pada sumber ketiga (*leave-one-source-out*). Percobaan 1 membandingkan empat pra-pemrosesan kontras (S0-S3 dengan CLAHE). Percobaan 2 menguji model dua *head* dengan augmentasi kuat (E1, E2), adaptasi *few-shot*, dan alarm kesiapan tanpa label.
 
