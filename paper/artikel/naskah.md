@@ -1,12 +1,12 @@
 ---
-title: "Kesiapan Segmentasi Paru pada Rontgen Thorax Lintas Sumber Data: Peran Peningkatan Kontras, Konvensi Label, dan Alarm Tanpa Label"
+title: "Pengaruh CLAHE dan Konvensi Label terhadap Generalisasi Lintas Sumber Data pada Segmentasi Paru Rontgen Thorax"
 authors:
   - {name: Dylansius Putra Prasetio, aff: a, corresponding: true, email: "dylansius.putra@gmail.com"}
   - {name: Nabil Riano Zaky, aff: a, email: "nabilriano@gmail.com"}
   - {name: Muh Misbah Ulhuda, aff: a, email: "muhamadhuda33@gmail.com"}
 affiliations:
   a: "Program Studi Informatika, Fakultas Teknologi Informasi dan Sains Data, Universitas Sebelas Maret, Jl. Ir. Sutami 36A, Surakarta 57126, Indonesia"
-judul_singkat: "Kesiapan segmentasi paru lintas sumber data"
+judul_singkat: "Pengaruh CLAHE dan konvensi label pada generalisasi lintas sumber"
 lang: id
 decimal: ","
 abstrak: |
