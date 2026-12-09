@@ -1,6 +1,6 @@
 # Hasil yang dipakai di artikel
 
-Branch ini berisi **artikel jadi** (docx dan pdf) beserta **hasil** (tabel, gambar, metrik) yang dikutipnya: *Kesiapan segmentasi paru lintas sumber data*. Tidak ada kode, data mentah, prediksi, atau checkpoint. Kodenya ada di branch `final/kode`.
+Branch ini berisi **artikel jadi** (docx dan pdf) beserta **hasil** (tabel, gambar, metrik) yang dikutipnya: *Pengaruh CLAHE dan Konvensi Label terhadap Generalisasi Lintas Sumber Data pada Segmentasi Paru Rontgen Thorax*. Tidak ada kode, data mentah, prediksi, atau checkpoint. Kodenya ada di branch `final/kode`.
 
 Semua hasil berasal dari satu rangkaian pelatihan final yang dijalankan di PC lokal (GPU RTX 4060): Percobaan 1 (36 pelatihan) dan Percobaan 2 (E1, E2, few-shot). Analisis statistiknya dijalankan ulang di Google Colab dan hasilnya identik (selisih terbesar sekitar 1e-14).
 
