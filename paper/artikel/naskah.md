@@ -114,7 +114,7 @@ Setiap citra diberi dua skor tanpa *mask*. Alarm A1 adalah jarak Wasserstein ant
 
 ## Lingkungan Komputasi dan Reproduksi
 
-Seluruh pelatihan model (36 pelatihan Percobaan 1, 18 pelatihan Percobaan 2, dan adaptasi *few-shot*) dijalankan di komputer lokal dengan GPU NVIDIA RTX 4060. Analisis statistik, evaluasi per citra, dan kontrol kualitas data dijalankan ulang di Google Colab dari prediksi yang sudah disimpan, tanpa melatih ulang model, memakai notebook colab_analysis.ipynb yang tersedia di repositori. Tabel hasil dari Colab dibandingkan berkas demi berkas dengan tabel hasil lokal: tabel benchmark Percobaan 1, tabel hasil Percobaan 2, dan tabel kontrol kualitas semuanya identik, dengan selisih numerik terbesar sekitar 10⁻¹⁴. Angka pada naskah ini dengan demikian dapat direproduksi dari prediksi tersimpan tanpa GPU.
+Seluruh pelatihan model (36 pelatihan Percobaan 1, 18 pelatihan Percobaan 2, dan adaptasi *few-shot*) dijalankan di komputer lokal dengan GPU NVIDIA RTX 4060. Analisis statistik, evaluasi per citra, dan kontrol kualitas data dijalankan ulang di Google Colab dari prediksi yang sudah disimpan, tanpa melatih ulang model, memakai notebook colab_analysis.ipynb. Dua notebook lain, colab_training_percobaan1.ipynb dan colab_training_percobaan2.ipynb, mendokumentasikan langkah dan perintah pelatihan Percobaan 1 dan 2 beserta cara menjalankannya ulang. Kedua notebook itu tidak dijalankan di Colab: sel pelatihannya dimatikan secara bawaan, dan hasil pelatihan yang dilaporkan berasal dari komputer lokal. Tabel hasil dari Colab dibandingkan berkas demi berkas dengan tabel hasil lokal: tabel benchmark Percobaan 1, tabel hasil Percobaan 2, dan tabel kontrol kualitas semuanya identik, dengan selisih numerik terbesar sekitar 10⁻¹⁴. Angka pada naskah ini dengan demikian dapat direproduksi dari prediksi tersimpan tanpa GPU.
 
 # Hasil dan Pembahasan
 
@@ -194,7 +194,7 @@ Penulis mengucapkan terima kasih kepada Program Studi Informatika, Fakultas Tekn
 
 # Ketersediaan Data dan Perangkat Lunak {-}
 
-Data tersedia secara terbuka di Mendeley Data (doi: 10.17632/8gf9vpkhgy.2, lisensi CC BY 4.0). Kode, konfigurasi, seluruh tabel hasil, dan notebook Google Colab untuk analisis ulang (notebooks/colab_analysis.ipynb) tersedia di https://github.com/Dylansius11/tugas-biomedik.
+Data tersedia secara terbuka di Mendeley Data (doi: 10.17632/8gf9vpkhgy.2, lisensi CC BY 4.0). Kode, konfigurasi, dan tiga notebook Google Colab (colab_analysis.ipynb, colab_training_percobaan1.ipynb, dan colab_training_percobaan2.ipynb) tersedia di cabang final/kode pada https://github.com/Dylansius11/tugas-biomedik/tree/final/kode. Seluruh tabel hasil, gambar, dan metrik per citra yang dikutip naskah ini tersedia di cabang final/hasil pada https://github.com/Dylansius11/tugas-biomedik/tree/final/hasil. Prediksi model (sekitar 400 MB) tidak disimpan di repositori karena ukurannya dan dapat diminta kepada penulis korespondensi; prediksi yang sama dapat dibuat ulang dengan melatih ulang model memakai kode di repositori.
 
 # Daftar Pustaka {-}
 
