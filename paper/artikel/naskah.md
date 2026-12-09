@@ -14,25 +14,28 @@ abstrak: |
   pergeseran sumber dapat menurunkan performanya tanpa diketahui. Penelitian ini menilai kesiapan segmentasi paru lintas
   sumber dalam dua tahap dengan skema *leave-one-source-out* pada tiga sumber (Darwin, Montgomery, Shenzhen). Tahap
   pertama menjadi pembanding: U-Net satu *head* dengan empat perlakuan kontras, yaitu tanpa peningkatan, *histogram
-  equalization*, *contrast limited adaptive histogram equalization* (CLAHE) bawaan, dan CLAHE hasil tuning. Peningkatan kontras tidak menutup celah generalisasi. Tingkat
-  gagal (Dice < {{cfg:metrics.failure_dice | .2f}}) tetap {{tables/T1_gap | fold=ho_darwin, scenario=S0 | foreign_failure_rate_pct | .1f}}%
+  equalization*, *contrast limited adaptive histogram equalization* (CLAHE) bawaan, dan CLAHE hasil tuning. CLAHE bawaan
+  hanya menaikkan Dice Darwin sebesar {{tables/T2_scenarios | fold=ho_darwin, scenario=S2 | mean_diff_dice | .3f}}, dan
+  perubahannya di dua sumber lain di bawah ambang efek {{cfg:stats.min_effect_dice | .2f}}, sehingga peningkatan kontras tidak menutup
+  celah generalisasi. Tingkat gagal (Dice < {{cfg:metrics.failure_dice | .2f}}) tetap {{tables/T1_gap | fold=ho_darwin, scenario=S0 | foreign_failure_rate_pct | .1f}}%
   di Darwin dan {{tables/T1_gap | fold=ho_shenzhen, scenario=S0 | foreign_failure_rate_pct | .1f}}% di Shenzhen, dan
   penyebab utamanya adalah perbedaan konvensi label antar sumber. Tahap kedua, yang dirancang dari temuan tersebut,
   menambahkan satu *head* per konvensi label dan augmentasi kuat. Model ini menurunkan tingkat gagal Shenzhen menjadi
   {{exp2/main/tables/T1_gap | fold=ho_shenzhen, scenario=E2 | foreign_failure_rate_pct | .1f}}% dan menaikkan Dice
-  sumber asing secara bermakna di ketiga sumber, tetapi tidak menolong Darwin yang konvensi labelnya belum pernah dilihat
-  model. Pada Darwin, adaptasi dengan 10 citra berlabel menurunkan tingkat gagal menjadi
+  sumber asing di ketiga sumber, tetapi di Darwin, yang konvensi labelnya belum pernah dilihat model, kenaikannya hanya
+  {{exp2/main/tables/T2_arms | fold=ho_darwin, arm=E2 | mean_diff_dice | .3f}} dan tingkat gagal tetap
+  {{exp2/main/tables/T1_gap | fold=ho_darwin, scenario=E2 | foreign_failure_rate_pct | .1f}}%. Pada Darwin, adaptasi dengan 10 citra berlabel menurunkan tingkat gagal menjadi
   {{exp2/main/tables/T8_fewshot | fold=ho_darwin, k=10, model=E2+k | fail_pct_seed_mean | .1f}}%. Alarm berbasis entropi
   prediksi makin berguna saat modelnya lebih baik (luas di bawah kurva ROC, AUROC, Shenzhen
   {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E0, alarm=A2 | auroc | .2f}} menjadi
-  {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E2, alarm=A2 | auroc | .2f}}), sedangkan alarm jarak histogram
+  {{exp2/main/tables/T5_alarm | fold=ho_shenzhen, scenario=E2, alarm=A2 | auroc | .2f}}), meski keputusan kesiapannya masih keliru pada sebagian lengan, sedangkan alarm jarak histogram
   tidak berguna. Karena tahap kedua bersifat post-hoc, temuan ini perlu dikonfirmasi pada sumber data keempat.
 kata_kunci:
   - Segmentasi paru
   - Rontgen thorax
-  - Pergeseran domain
-  - Kesiapan penerapan
-  - Skrining tuberkulosis
+  - CLAHE
+  - Konvensi label
+  - Generalisasi lintas sumber data
 ---
 
 <!--
